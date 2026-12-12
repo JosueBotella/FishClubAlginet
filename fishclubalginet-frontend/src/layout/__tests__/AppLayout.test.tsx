@@ -82,7 +82,7 @@ describe('AppLayout — Cabecera y navegación Embalse (NFR-008)', () => {
 
     // Sin enlaces de administración para socios
     expect(screen.queryByRole('link', { name: 'Usuarios' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Pescadores' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Socios · Pescadores' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Ligas' })).not.toBeInTheDocument();
   });
 
@@ -102,7 +102,7 @@ describe('AppLayout — Cabecera y navegación Embalse (NFR-008)', () => {
     expect(screen.getByRole('link', { name: 'Inicio' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Clasificación' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Usuarios' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Pescadores' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Socios · Pescadores' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ligas' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Mi perfil' })).toBeInTheDocument();
   });

@@ -45,7 +45,7 @@ function leagueStatusBadge(league: LeagueDto) {
   if (league.isActive) {
     return <Badge color="green" variant="light">Activa</Badge>;
   }
-  return <Badge color="blue" variant="light">Inactiva</Badge>;
+  return <Badge color="embalse" variant="light">Inactiva</Badge>;
 }
 
 export default function AdminLeaguesPage() {
@@ -150,9 +150,9 @@ export default function AdminLeaguesPage() {
   };
 
   return (
-    <Container size="lg" py="md">
-      <Group justify="space-between" mb="md">
-        <Title order={3}>
+    <Container className="club-page" size="xl" py="md">
+      <Group className="club-heading" justify="space-between" mb="md">
+        <Title order={1}>
           <Group gap={6} component="span">
             <IconTrophy size={22} />
             Gestión de ligas
@@ -165,7 +165,7 @@ export default function AdminLeaguesPage() {
             leftSection={<IconHistory size={18} />}
             onClick={() => navigate(Routes.ArchivedLeagues)}
           >
-            Histórico archivadas
+            Ligas archivadas
           </Button>
           <Button leftSection={<IconPlus size={18} />} onClick={() => setModalOpen(true)}>
             Crear liga
@@ -173,8 +173,9 @@ export default function AdminLeaguesPage() {
         </Group>
       </Group>
 
-      <Group mb="md">
+      <Group className="club-filter" mb="md">
         <TextInput
+          aria-label="Filtrar por año..."
           placeholder="Filtrar por año..."
           leftSection={<IconSearch size={16} />}
           value={searchYear}
@@ -238,7 +239,7 @@ export default function AdminLeaguesPage() {
         </Text>
       ) : (
         <>
-          <Table striped highlightOnHover withTableBorder>
+          <Table className="club-records" striped highlightOnHover withTableBorder>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>Nombre</Table.Th>
@@ -253,26 +254,26 @@ export default function AdminLeaguesPage() {
             <Table.Tbody>
               {leagues.map((l) => (
                 <Table.Tr key={l.id}>
-                  <Table.Td>
+                  <Table.Td data-label="Nombre">
                     <Text size="sm" fw={500}>{l.name}</Text>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label="Año">
                     <Text size="sm">{l.year}</Text>
                   </Table.Td>
-                  <Table.Td>{leagueStatusBadge(l)}</Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label="Estado">{leagueStatusBadge(l)}</Table.Td>
+                  <Table.Td data-label="Concursos">
                     <Text size="sm">{l.competitionsCount}</Text>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label="Min. puntos">
                     <Text size="sm">{l.minPoints}</Text>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label="Descartes">
                     <Text size="sm">{l.worstResultsToDiscard}</Text>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label="Acciones">
                     <Group gap={4}>
                       <Tooltip label="Ver concursos">
-                        <ActionIcon
+                        <ActionIcon aria-label="Ver concursos"
                           variant="subtle"
                           color="teal"
                           onClick={() => navigate(Routes.competitionsFor(l.id))}
@@ -281,7 +282,7 @@ export default function AdminLeaguesPage() {
                         </ActionIcon>
                       </Tooltip>
                       <Tooltip label="Clasificación">
-                        <ActionIcon
+                        <ActionIcon aria-label="Clasificación"
                           variant="subtle"
                           color="violet"
                           onClick={() => navigate(Routes.standingsFor(l.id))}
@@ -290,9 +291,9 @@ export default function AdminLeaguesPage() {
                         </ActionIcon>
                       </Tooltip>
                       <Tooltip label="Editar">
-                        <ActionIcon
+                        <ActionIcon aria-label="Editar"
                           variant="subtle"
-                          color="blue"
+                          color="embalse"
                           onClick={() => setEditLeague(l)}
                         >
                           <IconEdit size={18} />
@@ -300,7 +301,7 @@ export default function AdminLeaguesPage() {
                       </Tooltip>
                       {!l.isActive && (
                         <Tooltip label="Activar liga">
-                          <ActionIcon
+                          <ActionIcon aria-label="Activar liga"
                             variant="subtle"
                             color="green"
                             onClick={() => handleActivate(l)}
@@ -310,7 +311,7 @@ export default function AdminLeaguesPage() {
                         </Tooltip>
                       )}
                       <Tooltip label="Archivar">
-                        <ActionIcon
+                        <ActionIcon aria-label="Archivar"
                           variant="subtle"
                           color="gray"
                           onClick={() => setArchiveTarget(l)}

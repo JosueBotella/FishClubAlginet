@@ -53,7 +53,7 @@ const navItems: NavItem[] = [
     roles: ['Admin'],
   },
   {
-    label: 'Pescadores',
+    label: 'Socios · Pescadores',
     icon: <IconFish size={20} aria-hidden="true" />,
     to: Routes.Fishermen,
     roles: ['Admin'],
@@ -212,7 +212,7 @@ export default function AppLayout() {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar p="sm" className="embalse-navbar" aria-label="Menú principal">
+      <AppShell.Navbar style={{ overflowY: 'auto' }} p="sm" className="embalse-navbar" aria-label="Menú principal">
         <Stack gap="xs" mb="sm" hiddenFrom="md">
           {user && (
             <Box px="xs" py={4}>

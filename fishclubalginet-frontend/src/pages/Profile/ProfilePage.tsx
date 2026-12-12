@@ -49,6 +49,7 @@ import {
 } from '../../api/competitionsApi';
 import { leaguesApi } from '../../api';
 import { Routes } from '../../constants';
+import { EMBALSE_COLORS } from '../../theme/theme';
 import type {
   FishermanProfileDto,
   MyCompetitionRegistrationDto,
@@ -249,7 +250,7 @@ export default function ProfilePage() {
       case 'ResultsDraft':
         return <Badge color="yellow">Borrador de Pesaje</Badge>;
       case 'ResultsValidated':
-        return <Badge color="blue">Resultados Validados</Badge>;
+        return <Badge color="embalse">Resultados Validados</Badge>;
       default:
         return <Badge color="dark">Planificado</Badge>;
     }
@@ -260,23 +261,35 @@ export default function ProfilePage() {
     if (ranking === 1) return <Badge color="yellow" size="lg">🥇 1º Puesto</Badge>;
     if (ranking === 2) return <Badge color="gray" size="lg">🥈 2º Puesto</Badge>;
     if (ranking === 3) return <Badge color="orange" size="lg">🥉 3º Puesto</Badge>;
-    return <Badge color="blue" variant="light">{ranking}º</Badge>;
+    return <Badge color="embalse" variant="light">{ranking}º</Badge>;
   };
 
   return (
-    <Container size="lg" py="md">
-      <Group justify="space-between" mb="lg">
+    <Container className="club-page" size="xl" py="md">
+      <Group className="club-heading" justify="space-between" mb="lg">
         <div>
-          <Title order={2}>
+          <Title order={1}>
             {profile ? `${profile.firstName} ${profile.lastName}` : 'Mi Área de Socio'}
           </Title>
-          <Text c="dimmed" size="sm">
+          <Text c="rgba(255, 254, 250, 0.92)" size="sm" mt={4}>
             Consulta tu ficha federativa, historial de concursos y gestiona tus inscripciones
           </Text>
         </div>
         <Group gap={6}>
           {user?.roles.map((role) => (
-            <Badge key={role} size="md" color={role === 'Admin' ? 'blue' : 'teal'}>
+            <Badge
+              key={role}
+              size="md"
+              radius="xl"
+              styles={{
+                root: {
+                  backgroundColor:
+                    role === 'Admin' ? EMBALSE_COLORS.ctaBg : EMBALSE_COLORS.mintBg,
+                  color: role === 'Admin' ? EMBALSE_COLORS.ctaText : EMBALSE_COLORS.mintText,
+                  fontWeight: 700,
+                },
+              }}
+            >
               {role}
             </Badge>
           ))}
@@ -293,7 +306,7 @@ export default function ProfilePage() {
             leftSection={<IconTrophy size={18} />}
             rightSection={
               myRegistrations.length > 0 ? (
-                <Badge size="xs" circle color="blue">
+                <Badge size="xs" circle color="embalse">
                   {myRegistrations.length}
                 </Badge>
               ) : null
@@ -343,7 +356,7 @@ export default function ProfilePage() {
                         key={role}
                         size="sm"
                         variant="light"
-                        color={role === 'Admin' ? 'blue' : 'teal'}
+                        color={role === 'Admin' ? 'embalse' : 'teal'}
                       >
                         {role}
                       </Badge>
@@ -460,7 +473,7 @@ export default function ProfilePage() {
             </Alert>
           ) : myRegistrations.length === 0 ? (
             <Paper p="xl" withBorder style={{ textAlign: 'center' }}>
-              <IconTrophy size={48} color="#228be6" style={{ margin: '0 auto 12px' }} />
+              <IconTrophy size={48} color={EMBALSE_COLORS.selectedBg} style={{ margin: '0 auto 12px' }} />
               <Title order={4} mb="xs">
                 Aún no estás inscrito en ningún concurso
               </Title>
@@ -473,8 +486,7 @@ export default function ProfilePage() {
             </Paper>
           ) : (
             <Paper p="md" withBorder>
-              <Table.ScrollContainer minWidth={850}>
-                <Table striped highlightOnHover verticalSpacing="sm">
+                <Table className="club-records" striped highlightOnHover verticalSpacing="sm">
                   <Table.Thead>
                     <Table.Tr>
                       <Table.Th>Concurso</Table.Th>
@@ -492,17 +504,17 @@ export default function ProfilePage() {
                   <Table.Tbody>
                     {myRegistrations.map((r) => (
                       <Table.Tr key={r.resultId}>
-                        <Table.Td fw={600}>
+                        <Table.Td data-label="Concurso" fw={600}>
                           #{r.competitionNumber} {r.competitionName}
                         </Table.Td>
-                        <Table.Td>{r.leagueName}</Table.Td>
-                        <Table.Td>
+                        <Table.Td data-label="Liga">{r.leagueName}</Table.Td>
+                        <Table.Td data-label="Fecha y Horario">
                           <Group gap={4}>
                             <IconClock size={14} color="#868e96" />
                             <Text size="sm">{formatDate(r.date)}</Text>
                           </Group>
                         </Table.Td>
-                        <Table.Td>
+                        <Table.Td data-label="Sede / Zona">
                           <Group gap={4}>
                             <IconMapPin size={14} color="#868e96" />
                             <Text size="sm">
@@ -510,8 +522,8 @@ export default function ProfilePage() {
                             </Text>
                           </Group>
                         </Table.Td>
-                        <Table.Td>{getStatusBadge(r.status)}</Table.Td>
-                        <Table.Td>
+                        <Table.Td data-label="Estado">{getStatusBadge(r.status)}</Table.Td>
+                        <Table.Td data-label="Pesquera">
                           {r.assignedSpotNumber ? (
                             <Badge color="cyan" variant="filled">
                               Pesquera #{r.assignedSpotNumber}
@@ -522,25 +534,25 @@ export default function ProfilePage() {
                             </Text>
                           )}
                         </Table.Td>
-                        <Table.Td>
+                        <Table.Td data-label="Peso Total">
                           {r.weightInGrams !== null && r.weightInGrams !== undefined ? (
                             <Text fw={500}>{r.weightInGrams} g</Text>
                           ) : (
                             <Text size="sm" c="dimmed">-</Text>
                           )}
                         </Table.Td>
-                        <Table.Td>
+                        <Table.Td data-label="Puntos">
                           <Badge color="grape" variant="light">
                             {r.points} pts
                           </Badge>
                         </Table.Td>
-                        <Table.Td>{getRankingBadge(r.ranking)}</Table.Td>
-                        <Table.Td>
+                        <Table.Td data-label="Posición">{getRankingBadge(r.ranking)}</Table.Td>
+                        <Table.Td data-label="Acciones">
                           <Group gap={4}>
                             <Tooltip label="Ver acta y resultados del concurso">
-                              <ActionIcon
+                              <ActionIcon aria-label="Ver acta y resultados del concurso"
                                 variant="light"
-                                color="blue"
+                                color="embalse"
                                 onClick={() =>
                                   navigate(Routes.competitionResultsFor(r.competitionId))
                                 }
@@ -550,7 +562,7 @@ export default function ProfilePage() {
                             </Tooltip>
                             {r.status === 'RegistrationOpen' && (
                               <Tooltip label="Cancelar mi inscripción">
-                                <ActionIcon
+                                <ActionIcon aria-label="Cancelar mi inscripción"
                                   variant="light"
                                   color="red"
                                   loading={unregisteringId === r.resultId}
@@ -567,7 +579,6 @@ export default function ProfilePage() {
 
                   </Table.Tbody>
                 </Table>
-              </Table.ScrollContainer>
             </Paper>
           )}
         </Tabs.Panel>
@@ -657,7 +668,7 @@ export default function ProfilePage() {
                     ) : (
                       <Button
                         fullWidth
-                        color="blue"
+                        color="embalse"
                         disabled={isFull}
                         loading={registeringId === comp.id}
                         onClick={() => handleSelfRegister(comp.id)}
@@ -691,7 +702,7 @@ function ProfileField({
       value={value}
       readOnly
       variant="filled"
-      style={span === 2 ? { gridColumn: 'span 2' } : undefined}
+      className={span === 2 ? 'club-field-wide' : undefined}
     />
   );
 }

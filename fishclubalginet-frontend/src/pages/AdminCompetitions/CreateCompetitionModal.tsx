@@ -102,7 +102,7 @@ export default function CreateCompetitionModal({ opened, leagueId, nextCompetiti
             {...form.getInputProps('date')}
           />
 
-          <Group grow>
+          <Group grow className="club-fields">
             <TextInput
               label="Hora inicio"
               type="time"
@@ -121,7 +121,7 @@ export default function CreateCompetitionModal({ opened, leagueId, nextCompetiti
             />
           </Group>
 
-          <Group grow>
+          <Group grow className="club-fields">
             <TextInput
               label="Lugar (Venue)"
               placeholder="BELLUS, PINEDO..."
@@ -137,7 +137,7 @@ export default function CreateCompetitionModal({ opened, leagueId, nextCompetiti
             />
           </Group>
 
-          <Group grow>
+          <Group grow className="club-fields">
             <Select
               label="Subespecialidad"
               data={[

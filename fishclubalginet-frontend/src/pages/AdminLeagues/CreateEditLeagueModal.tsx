@@ -113,7 +113,7 @@ export default function CreateEditLeagueModal({ opened, onClose, onSuccess, leag
           />
 
           <NumberInput
-            label="Puntos minimos"
+            label="Puntos mínimos"
             description="Puntos que recibe cada participante (por defecto 5)"
             required
             min={0}
@@ -122,14 +122,14 @@ export default function CreateEditLeagueModal({ opened, onClose, onSuccess, leag
 
           <NumberInput
             label="Peores resultados a descartar"
-            description="N de peores concursos a restar en clasificacion por puntos"
+            description="N.º de peores concursos a restar en clasificación por puntos"
             required
             min={0}
             {...form.getInputProps('worstResultsToDiscard')}
           />
 
           <Group justify="flex-end" mt="md">
-            <Button variant="default" onClick={onClose}>
+            <Button type="button" className="embalse-secondary-btn" onClick={onClose}>
               Cancelar
             </Button>
             <Button type="submit" disabled={!form.isDirty()}>

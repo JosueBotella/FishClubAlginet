@@ -42,6 +42,7 @@ import type {
   SeasonBiggestCatchDto,
   LeagueDto,
 } from '../../types';
+import { EMBALSE_COLORS } from '../../theme/theme';
 
 function podiumBadge(position: number) {
   if (position === 1) return <Badge color="yellow" variant="filled" size="sm">🥇 1º</Badge>;
@@ -101,8 +102,8 @@ function StandingsMatrixTable({
   const tableMinWidth = 320 + competitions.length * 90 + (mode === 'points' ? 160 : 80);
 
   return (
-    <Table.ScrollContainer minWidth={tableMinWidth} mt="md">
-      <Table striped highlightOnHover withTableBorder withColumnBorders>
+    <div className="club-matrix" tabIndex={0} role="region" aria-label="Clasificación por jornadas">
+      <Table style={{ minWidth: tableMinWidth }} striped highlightOnHover withTableBorder withColumnBorders>
         <Table.Thead>
           <Table.Tr>
             <Table.Th style={{ width: 70, textAlign: 'center' }}>Pos.</Table.Th>
@@ -150,7 +151,7 @@ function StandingsMatrixTable({
                 if (!res || !res.didAttend) {
                   return (
                     <Table.Td key={c.id} style={{ textAlign: 'center' }}>
-                      <Text size="xs" c="gray.4">-</Text>
+                      <Text size="xs" c={EMBALSE_COLORS.textMuted}>-</Text>
                     </Table.Td>
                   );
                 }
@@ -198,7 +199,7 @@ function StandingsMatrixTable({
               </Table.Td>
               {mode === 'points' && (
                 <Table.Td style={{ textAlign: 'center' }}>
-                  <Text size="sm" fw={600} c="blue">
+                  <Text size="sm" fw={700} c={EMBALSE_COLORS.selectedBg}>
                     {Number(r.pointsAfterDiscard).toFixed(1)}
                   </Text>
                 </Table.Td>
@@ -287,7 +288,7 @@ function StandingsMatrixTable({
           </Table.Tr>
         </Table.Tfoot>
       </Table>
-    </Table.ScrollContainer>
+    </div>
   );
 }
 
@@ -298,7 +299,7 @@ interface SeasonBiggestCatchViewProps {
 function SeasonBiggestCatchView({ biggestCatch }: SeasonBiggestCatchViewProps) {
   if (!biggestCatch) {
     return (
-      <Alert color="blue" variant="light" mt="lg" icon={<IconAnchor size={20} />}>
+      <Alert color="embalse" variant="light" mt="lg" icon={<IconAnchor size={20} />}>
         Aún no se ha registrado ninguna captura que califique como pieza mayor en esta temporada.
       </Alert>
     );
@@ -312,7 +313,7 @@ function SeasonBiggestCatchView({ biggestCatch }: SeasonBiggestCatchViewProps) {
         radius="lg"
         p="xl"
         style={{
-          background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+          background: 'linear-gradient(135deg, #126054, #082f32)',
           color: '#f8fafc',
           position: 'relative',
           overflow: 'hidden',
@@ -488,18 +489,23 @@ export default function LeagueStandingsPage() {
   }, [currentLeagueId, loadingLeagues, fetchStandingsData]);
 
   return (
-    <Container size="lg" py="md">
-      <Group justify="space-between" mb="md" wrap="wrap" gap="sm">
+    <Container className="club-page" size="xl" py="md">
+      <Group className="club-heading" justify="space-between" mb="md" wrap="wrap" gap="sm">
         <Group>
-          <ActionIcon variant="subtle" onClick={() => navigate(-1)} title="Volver">
+          <ActionIcon
+            variant="subtle"
+            onClick={() => navigate(-1)}
+            title="Volver"
+            aria-label="Volver"
+          >
             <IconChevronLeft size={20} />
           </ActionIcon>
-          <Title order={3}>
+          <Title order={1}>
             <Group gap={6} component="span">
               <IconChartBar size={22} />
               Clasificación Detallada
               {matrix && (
-                <Text span c="dimmed" fw={400} size="lg">
+                <Text span c="rgba(255, 254, 250, 0.9)" fw={500} size="lg">
                   — {matrix.leagueName} {matrix.year}
                 </Text>
               )}
@@ -509,8 +515,8 @@ export default function LeagueStandingsPage() {
 
         {leagues.length > 1 && (
           <Select
-            size="xs"
-            w={230}
+            aria-label="Seleccionar liga"
+            w={{ base: '100%', sm: 260 }}
             placeholder="Seleccionar liga"
             value={currentLeagueId}
             onChange={(val) => {
@@ -528,7 +534,7 @@ export default function LeagueStandingsPage() {
       </Group>
 
       {matrix && matrix.worstResultsToDiscard > 0 && (
-        <Alert color="blue" variant="light" mb="md" icon={<IconTrophy size={18} />}>
+        <Alert color="embalse" variant="light" mb="md" icon={<IconTrophy size={18} />}>
           Esta liga descarta los <strong>{matrix.worstResultsToDiscard}</strong> peores
           resultado{matrix.worstResultsToDiscard > 1 ? 's' : ''} de cada pescador para la
           clasificación final por puntos.
@@ -542,7 +548,7 @@ export default function LeagueStandingsPage() {
           <Loader size="lg" />
         </Center>
       ) : !currentLeagueId && !loadingLeagues ? (
-        <Alert color="blue" variant="light" mt="lg">
+        <Alert color="embalse" variant="light" mt="lg">
           No hay ninguna liga disponible para consultar clasificaciones.
         </Alert>
       ) : matrix ? (
