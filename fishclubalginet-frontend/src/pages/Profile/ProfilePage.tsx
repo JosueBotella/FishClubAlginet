@@ -53,7 +53,6 @@ import type {
   FishermanProfileDto,
   MyCompetitionRegistrationDto,
   CompetitionDto,
-  LeagueDto,
 } from '../../types';
 
 export default function ProfilePage() {
@@ -130,16 +129,9 @@ export default function ProfilePage() {
   const loadOpenCompetitions = useCallback(async () => {
     setLoadingOpenCompetitions(true);
     try {
-      const leagues = await leaguesApi.getAllLeagues({ archived: false });
-      const activeLeagues = leagues.filter((l: LeagueDto) => l.isActive);
-      
-      const compPromises = activeLeagues.map((l: LeagueDto) =>
-        getCompetitionsByLeague(l.id).catch(() => [])
-      );
-      const results = await Promise.all(compPromises);
-      const allComps = results.flat();
-      const openOnes = allComps.filter((c) => c.status === 'RegistrationOpen');
-      setOpenCompetitions(openOnes);
+      const league = await leaguesApi.getActiveLeague();
+      const competitions = league ? await getCompetitionsByLeague(league.id) : [];
+      setOpenCompetitions(competitions.filter((c) => c.status === 'RegistrationOpen'));
     } catch {
       // silently handle or fallback
     } finally {
@@ -600,7 +592,7 @@ export default function ProfilePage() {
             <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="md">
               {openCompetitions.map((comp) => {
                 const isAlreadyRegistered = myRegistrations.some(
-                  (r) => r.CompetitionId === comp.id
+                  (r) => r.competitionId === comp.id
                 );
                 const isFull = comp.participantCount >= comp.maxSpots;
                 const spotsPercentage = Math.round(
