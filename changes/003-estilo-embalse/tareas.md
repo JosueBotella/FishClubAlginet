@@ -16,6 +16,12 @@
   - *Comprobación*: `LoginPage.test.tsx` y `AppLayout.test.tsx` en verde.
 - [x] **T5 · Portada por rol con datos reales y estados** (`FR-PORT-007`, `NFR-008`) — Crear `fishclubalginet-frontend/src/pages/Home/homeCompetitionUtils.ts` y actualizar `fishclubalginet-frontend/src/pages/Home/HomePage.tsx`.
   - *Comprobación*: `homeCompetitionUtils.test.ts` y `HomePage.test.tsx` en verde.
+- [ ] **T6 · Tema táctil 48 px, limpieza CSS sin `!important` y modularización de portada** (`NFR-008`, `FR-PORT-007`) — Ajustar `ActionIcon` y `PasswordInput` a >= 48 px con etiqueta accesible en `theme.ts`, eliminar `!important` innecesarios en `embalse.css`, añadir `.embalse-text-link` y `.embalse-grid-span-2`, extraer `HomeHeroCard.tsx` y `HomeSecondaryPanels.tsx`, y conectar `theme` en `renderWithProviders.tsx`.
+  - *Comprobación*: `theme.test.ts` y `HomePage.test.tsx` en verde.
+- [ ] **T7 · Coherencia visual Embalse en Perfil, Clasificación, Confirmaciones y 404** (`NFR-008.4`) — Alinear `ProfilePage.tsx`, `LeagueStandingsPage.tsx`, `ConfirmationModal.tsx` y `NotFoundPage.tsx` con la paleta Embalse, objetivos táctiles >= 48 px, `aria-label`, cuadrícula móvil sin `span 2` forzado y tarjeta de Pieza Mayor Embalse.
+  - *Comprobación*: `ProfilePage.test.tsx`, `LeagueStandingsPage.test.tsx` y `ConfirmationModal.test.tsx` en verde.
+- [ ] **T8 · Tablas desplazables, filtros y modales móviles en Administración y Concursos** (`NFR-008.4`) — Envolver todas las tablas de `AdminUsersPage`, `AdminFishermenPage`, `AdminLeaguesPage`, `AdminArchivedLeaguesPage`, `AdminCompetitionsPage` y `CompetitionResultsPage` en `Paper` + `Table.ScrollContainer`, añadir `aria-label` a todos los `ActionIcon`, apilar formularios modales en móvil (`SimpleGrid`) y alinear botones/alertas con Embalse.
+  - *Comprobación*: pruebas nuevas de `AdminUsersPage`, `AdminFishermenPage`, `AdminLeaguesPage` + pruebas ampliadas de `AdminCompetitionsPage` y `CompetitionResultsPage` en verde, más auditoría Chromium 0 desbordamientos y 0 controles < 48 px.
 
 ## Verificación y revisión pendiente
 

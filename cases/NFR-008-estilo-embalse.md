@@ -11,7 +11,14 @@ La referencia visual es la maqueta de la revisión `f0997cb`. Josué autorizó i
 | V05 | Competición abierta con y sin inscripción propia, cerrada o completa | El texto y la acción distinguen cada estado. No se ofrece una segunda inscripción. |
 | V06 | Clasificación por puntos y por peso | Se preservan el orden del servidor y las unidades. La pieza mayor continúa accesible. |
 | V07 | Sin liga, sin próxima jornada o fallo de carga | La pantalla explica el estado. No muestra datos de la maqueta. |
+| V08 | Perfil del socio y Clasificación Detallada a 320–430 px y texto al 200 % | Las pestañas, la ficha federativa, el cambio de contraseña, la matriz con desplazamiento interno y la tarjeta de Pieza Mayor mantienen la identidad Embalse sin desbordar la página. |
+| V09 | Tablas y filtros de administración (usuarios, pescadores, ligas, concursos y resultados) a 320–430 px, apaisado 844 × 390 y texto al 200 % | Cada tabla se desplaza internamente sin desplazar la página completa; los encabezados, filtros y etiquetas no se recortan ni se solapan. |
+| V10 | Objetivos táctiles, nombres accesibles y modales en móvil | Todos los botones, iconos de acción (`ActionIcon`), entradas y enlaces independientes miden >= 48 px de alto, tienen nombre accesible (`aria-label` o texto) y los formularios modales se apilan a una columna en pantallas estrechas. |
 
 Medición inicial en Chromium con respuestas simuladas, sobre la versión anterior al cambio. Con una liga activa y una dirección de correo de ejemplo, el ancho de la página excedía el visible en 66 px para el administrador y 57 px para el socio a 320 px. A 360 px ambas portadas excedían el ancho en 7 px.
+
+Auditoría independiente sobre el commit `6903f77` en Chromium headless (API simulada, 99 comprobaciones en 11 rutas × 9 viewports exactos 320/360/375/390/412/430 px, 844 × 390 apaisado, 1366 × 850 y 390 px al 200 %):
+- Login y Portada (Socio/Admin): `0` desbordamientos horizontales; objetivos < 48 px en icono de contraseña (44 px / `innerInput` 46 px) y enlace «Ver clasificación completa» (26 px).
+- Resto de pantallas: `45` desbordamientos horizontales (tablas sin `Table.ScrollContainer` en usuarios, pescadores, ligas, archivadas, concursos y resultados; `gridColumn: span 2` en `ProfilePage` y cabecera en `LeagueStandingsPage` al 200 %), `ActionIcon` en `44 × 44 px` y `29` botones de icono sin `aria-label`.
 
 La comprobación en Chromium no sustituye la verificación en dispositivos Android e iOS ni la prueba de uso con un socio.

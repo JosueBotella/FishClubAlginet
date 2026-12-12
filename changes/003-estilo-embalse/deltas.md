@@ -36,9 +36,14 @@ Cuando una persona acceda o navegue por la aplicación web en cualquier disposit
   - **ENTONCES** la cabecera muestra la marca `FishClub Alginet` sobre `#082F32`, el cierre de sesión accesible y la liga activa si existe; el menú muestra solo las secciones permitidas a su rol (`Admin` ve `Usuarios`, `Pescadores`, `Ligas`; `Fisherman` no los ve) y marca con contraste alto la ruta activa.
 
 - **Escenario NFR-008.3 — Legibilidad de la ilustración en pantallas estrechas y tablas anchas**
-  - **DADA** una pantalla estrecha (320 px a 412 px CSS) o con texto ampliado al 200 %,
+  - **DADA** una pantalla estrecha (320 px a 430 px CSS) o con texto ampliado al 200 %,
   - **CUANDO** se apilan la ilustración del embalse, el título, la tarjeta protagonista y los bloques de contenido,
   - **ENTONCES** el texto permanece sobre el degradado oscuro sin superponerse a la zona clara de la ilustración, no se recorta el texto y las tablas anchas conservan su desplazamiento interno sin desplazar horizontalmente la página completa.
+
+- **Escenario NFR-008.4 — Coherencia visual Embalse, tablas con desplazamiento interno y accesibilidad táctil en todas las vistas**
+  - **DADO** un usuario autenticado (`Fisherman` o `Admin`) que accede al perfil (`/profile`), clasificación (`/standings`), gestión de usuarios (`/admin/users`), pescadores (`/admin/fishermen`), ligas (`/admin/leagues`, `/admin/leagues/archived`), concursos (`/leagues/:id/competitions`), resultados (`/competitions/:id/results`), modales o página 404 en móvil (320–430 px CSS), apaisado o texto al 200 %,
+  - **CUANDO** consulta tablas, filtros, formularios o diálogos de confirmación,
+  - **ENTONCES** todas las vistas emplean superficies marfil `#FFFEFA` sobre fondo arena `#F2F3E9`, acciones principales ámbar `#FFBF62` y controles secundarios coherentes sin abuso de `!important`; todas las tablas se desplazan internamente dentro de contenedores con desplazamiento horizontal (`Table.ScrollContainer`) sin desbordar la página; todos los controles táctiles interactivos (incluidos `ActionIcon`, campos de contraseña y enlaces de acción) alcanzan al menos `48 px` de alto y disponen de nombre accesible (`aria-label` o texto visible); y los formularios en modales apilan sus campos en una columna en pantallas estrechas.
 
 ---
 
