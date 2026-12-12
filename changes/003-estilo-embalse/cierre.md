@@ -1,25 +1,29 @@
 # Comprobación técnica del cambio 003 · 12 de diciembre de 2026
 
-**Estado** — Implementado en rama y pendiente de aceptación. No se ha integrado ni promovido a especificación vigente.
+**Estado** — Implementado en rama (`codex/estilo-embalse`, PR #36) y pendiente de aceptación humana (ratificación de la construcción). No se ha integrado ni promovido a `specs/`.
 
 ## Referencia y alcance
 
-- Intención aprobada sobre la maqueta de `f0997cb`. Árbol Git verificado de `fishclubalginet-frontend/src` en la rama de revisión, `df3479802dbb45475436e5f70024e32ca78215d1`.
-- Antigravity consultó las copias de referencia de la guía SDD, la línea base, el cambio de usabilidad móvil, las decisiones de arquitectura y las páginas del libro indicadas en la propuesta. Esos documentos de referencia se consultaron desde la rama documental. No se distribuye el PDF.
-- Se contrastaron propuesta, delta, plan, tareas y maqueta con las rutas, el tema Mantine, el acceso, la navegación, las páginas Home y Profile, los clientes de API, los tipos y las pruebas mencionadas en el delta. Se comprobaron también el contrato de perfil del backend y el flujo de inscripciones del socio.
+- Intención aprobada por Josué sobre la maqueta de `f0997cb` y ampliada a todas las pantallas interiores en [interiores.md](interiores.md) (`NFR-008.4`..`NFR-008.12`).
+- Documentación de referencia consultada desde `docs/sdd-baseline-specifications`: `docs/relevo.md`, `docs/constitucion.md`, `docs/arquitectura.md`, `docs/glosario.md`, `docs/guia-de-pruebas.md`, `docs/definicion-de-listo.md`, `tests/dientes.yaml`, `changes/001-usabilidad-movil/deltas.md`, `cases/NFR-007-usabilidad-movil.md` y la skill `.agents/skills/sdd-especificaciones/SKILL.md`.
+- Se contrastaron propuesta, deltas (`deltas.md` + `interiores.md`), plan, tareas, casos (`cases/NFR-008-estilo-embalse.md`) y maqueta frente a todas las páginas, componentes compartidos, modales, tema Mantine, hojas CSS (`embalse.css`, `interiores.css`) y pruebas de `fishclubalginet-frontend/src/`.
 
-## Resultados
+## Resultados verificados
 
-| Comprobación | Resultado |
-|---|---|
-| Antes del cambio | 55 pruebas superadas. La compilación fallaba con nueve errores de TypeScript. |
-| Corrección previa `37ab0ce` | Se corrigieron los tipos de acceso y perfil, la consulta de liga activa y la lectura de la inscripción. Se ajustaron los datos simulados sin retirar aserciones. La prueba nueva de inscripción duplicada falló antes de corregir y pasó después. |
-| `npm test -- --run` | 15 archivos y 91 pruebas superadas. También se verificó el reintento tras fallar la consulta de inscripciones. |
-| `npm run build` | TypeScript y Vite completados. Aviso de paquete JavaScript superior a 500 kB. |
-| Chromium con API simulada | Acceso y dos portadas en 320, 360, 390, 412, 844 y 1366 px, sin desbordamiento de página. Comprobación adicional con tamaño de fuente raíz al 200 % en 390 y 1366 px. |
-| `npm run lint` | No ejecutable desde la línea base por faltar la configuración de ESLint 9. |
-| `git diff --check` | Sin errores de formato. |
+| Comprobación | Tipo | Resultado |
+|---|---|---|
+| Antes del cambio (`c6bf688`) | Unitarias / compilación | 55 pruebas superadas; compilación fallaba con 9 errores TS. |
+| Corrección previa (`37ab0ce`) | Unitarias | Alineados tipos de acceso y perfil, lectura de liga activa e inscripción; añadida prueba de inscripción duplicada. |
+| Primera entrega Embalse (`6903f77`) | Unitarias + Chromium simulado | 15 archivos / 91 pruebas; auditoría independiente posterior en 11 rutas × 9 viewports exactos detectó 45 desbordamientos en pantallas interiores, `ActionIcon` de 44 px, `PasswordInput` `innerInput` de 46 px, enlace de clasificación de 26 px, 29 botones sin `aria-label` y 12 usos de `!important`. |
+| `npm test -- --run` (actual) | Pruebas automatizadas simuladas (Vitest + RTL + jsdom con tema Embalse) | **20 archivos y 98 pruebas superadas (0 fallos)**. Incluye nuevas pruebas de `AdminUsersPage`, `AdminFishermenPage`, `AdminLeaguesPage`, `ConfirmationModal`, `NotFoundPage`, escenario `Planned` en `HomePage` y objetivos táctiles `>= 48 px` en `theme.test.ts`. |
+| `npm run build` (actual) | Compilación TypeScript + Vite | **Correcto** (`tsc -b && vite build`, bundle CSS 219.02 kB, JS 699.70 kB con aviso informativo preexistente > 500 kB). |
+| `npm run lint` (actual) | Análisis estático | **No ejecutable (incidencia preexistente)**: ESLint `9.39.4` falla por ausencia de `eslint.config.(js\|mjs\|cjs)` desde la línea base. Se documenta sin ocultar el error. |
+| Chromium headless (API simulada) | Comprobación visual y layout simulado | **99 / 99 comprobaciones** en 11 rutas (`login`, `home-socio`, `home-admin`, `profile`, `standings`, `admin-users`, `admin-fishermen`, `admin-leagues`, `admin-archived-leagues`, `competitions`, `competition-results`) × 9 viewports exactos (`320`, `360`, `375`, `390`, `412`, `430 px`, `844 × 390` apaisado, `1366 × 850` escritorio y `390 × 844` con texto al `200 %`): **0 desbordamientos horizontales**, **0 controles interactivos `< 48 px`**, **0 botones sin nombre accesible**. Contrastes verificados visualmente en capturas antes/después (incluyendo subtítulos e insignias sobre `.club-heading`). |
+| Integración live / dispositivos físicos | Pruebas reales | **Pendiente** — no se sustituyen con Chromium simulado. |
+| `git diff --check` | Formato | Sin errores de formato. |
 
-## Pendiente antes de aceptar
+## Pendiente antes de aceptar e integrar en `main`
 
-Revisión de los tres criterios indicados en el [delta](deltas.md), comprobaciones V2 a V5 de [tareas](tareas.md), especialmente dispositivos reales, lector humano y recorrido con datos del club. Los cambios de estilo heredados por otras vistas no equivalen a haber revisado todas sus pantallas. No se han cambiado permisos, endpoints ni reglas de puntuación.
+1. **Ratificación de los 3 criterios abiertos** en [deltas.md](deltas.md): desempate/vigencia de próxima jornada, ausencia de cancelación directa desde portada por `ANOM-005`, y prioridad de vista `Admin` para usuarios con doble rol (`Admin` + `Fisherman`).
+2. **Verificaciones V2–V5** en [tareas.md](tareas.md): prueba con teclado y lector en entorno real, verificación en dispositivos físicos Android (Chrome) e iOS (Safari) con teclado virtual desplegado, contraste con datos reales del club en vivo y prueba de uso con un socio poco habituado a la tecnología.
+3. No se han modificado contratos HTTP, backend, permisos ni reglas deportivas.

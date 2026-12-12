@@ -18,7 +18,7 @@ La referencia visual es la maqueta de la revisión `f0997cb`. Josué autorizó i
 Medición inicial en Chromium con respuestas simuladas, sobre la versión anterior al cambio. Con una liga activa y una dirección de correo de ejemplo, el ancho de la página excedía el visible en 66 px para el administrador y 57 px para el socio a 320 px. A 360 px ambas portadas excedían el ancho en 7 px.
 
 Auditoría independiente sobre el commit `6903f77` en Chromium headless (API simulada, 99 comprobaciones en 11 rutas × 9 viewports exactos 320/360/375/390/412/430 px, 844 × 390 apaisado, 1366 × 850 y 390 px al 200 %):
-- Login y Portada (Socio/Admin): `0` desbordamientos horizontales; objetivos < 48 px en icono de contraseña (44 px / `innerInput` 46 px) y enlace «Ver clasificación completa» (26 px).
-- Resto de pantallas: `45` desbordamientos horizontales (tablas sin `Table.ScrollContainer` en usuarios, pescadores, ligas, archivadas, concursos y resultados; `gridColumn: span 2` en `ProfilePage` y cabecera en `LeagueStandingsPage` al 200 %), `ActionIcon` en `44 × 44 px` y `29` botones de icono sin `aria-label`.
+- **Antes (sobre `6903f77`)**: `45` desbordamientos horizontales en vistas interiores, `ActionIcon` en `44 × 44 px`, `PasswordInput` `innerInput` en `46 px`, enlace de clasificación en `26 px` y `29` botones de icono sin `aria-label`.
+- **Después (tras pantallas interiores de Codex + ajustes táctiles/contraste)**: `99 / 99` comprobaciones con `0` desbordamientos horizontales, `0` controles interactivos `< 48 px` y `0` botones sin nombre accesible, además de contraste corregido en subtítulos e insignias sobre cabeceras oscuras (`.club-heading`).
 
 La comprobación en Chromium no sustituye la verificación en dispositivos Android e iOS ni la prueba de uso con un socio.
