@@ -16,9 +16,19 @@ body {
 }
 
 /* Anillo de foco visible de alto contraste en toda la aplicación */
-:is(a, button, input, select, textarea, [role='tab'], [tabindex]):focus-visible {
-  outline: 4px solid #db7734 !important;
-  outline-offset: 3px !important;
+body :is(a, button, input, select, textarea, [role='tab'], [tabindex]):focus-visible {
+  outline: 4px solid #db7734;
+  outline-offset: 3px;
+}
+
+.mantine-AppShell-main,
+.mantine-Container-root {
+  min-width: 0;
+}
+
+.mantine-Title-root,
+.mantine-Alert-message {
+  overflow-wrap: anywhere;
 }
 
 /* Cabecera y navegación Embalse */
@@ -78,19 +88,19 @@ body {
   border-right: 1px solid #dfe4d8;
 }
 
-.embalse-nav-link {
+.mantine-NavLink-root.embalse-nav-link {
   color: #0c3636;
   min-height: 48px;
   border-radius: 12px;
   margin-bottom: 4px;
 }
 
-.embalse-nav-link[data-active='true'] {
-  background-color: #126054 !important;
-  color: #ffffff !important;
+.mantine-NavLink-root.embalse-nav-link[data-active='true'] {
+  background-color: #126054;
+  color: #ffffff;
 }
 
-.embalse-nav-link:not([data-active='true']):hover {
+.mantine-NavLink-root.embalse-nav-link:not([data-active='true']):hover {
   background-color: #edf5ef;
 }
 
@@ -102,37 +112,60 @@ body {
   padding: 24px;
 }
 
-.embalse-cta {
-  background-color: #ffbf62 !important;
-  color: #152f2d !important;
-  border: 0 !important;
-  border-radius: 12px !important;
-  font-weight: 700 !important;
-  min-height: 48px !important;
-  padding-inline: 20px !important;
+.embalse-table-card {
+  background-color: #fffefa;
+  border: 1px solid #dfe4d8;
+  border-radius: 20px;
+  padding: 16px;
 }
 
-.embalse-cta:hover:not(:disabled) {
-  background-color: #f2af4a !important;
+.embalse-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-block: 8px;
 }
 
-.embalse-cta:disabled {
-  background-color: #e4d7be !important;
-  color: #466762 !important;
+.mantine-Button-root.embalse-cta {
+  --button-bg: #ffbf62;
+  --button-hover: #f2af4a;
+  --button-color: #152f2d;
+  --button-bd: 0px solid transparent;
+  background-color: #ffbf62;
+  color: #152f2d;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 700;
+  min-height: 48px;
+  padding-inline: 20px;
 }
 
-.embalse-secondary-btn {
-  background-color: #dce7dc !important;
-  color: #143b3a !important;
-  border: 0 !important;
-  border-radius: 12px !important;
-  font-weight: 650 !important;
-  min-height: 48px !important;
-  padding-inline: 17px !important;
+.mantine-Button-root.embalse-cta:hover:not(:disabled) {
+  background-color: #f2af4a;
 }
 
-.embalse-secondary-btn:hover:not(:disabled) {
-  background-color: #cddccd !important;
+.mantine-Button-root.embalse-cta:disabled,
+.mantine-Button-root.embalse-cta[data-disabled] {
+  background-color: #e4d7be;
+  color: #466762;
+}
+
+.mantine-Button-root.embalse-secondary-btn {
+  --button-bg: #dce7dc;
+  --button-hover: #cddccd;
+  --button-color: #143b3a;
+  --button-bd: 0px solid transparent;
+  background-color: #dce7dc;
+  color: #143b3a;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 650;
+  min-height: 48px;
+  padding-inline: 17px;
+}
+
+.mantine-Button-root.embalse-secondary-btn:hover:not(:disabled) {
+  background-color: #cddccd;
 }
 
 .embalse-toggle-group {

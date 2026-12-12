@@ -2,21 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Alert,
-  Anchor,
   Button,
   Center,
   Container,
   Group,
   Loader,
   Modal,
-  Progress,
   Stack,
   Text,
-  ThemeIcon,
   Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconAlertCircle, IconCalendar, IconCrown } from '@tabler/icons-react';
+import { IconAlertCircle } from '@tabler/icons-react';
 import { useAuth } from '../../hooks';
 import { Routes } from '../../constants';
 import {
@@ -36,10 +33,10 @@ import embalseHeroUrl from '../../assets/embalse-hero.svg';
 import {
   formatCompetitionSchedule,
   formatCompetitionTitle,
-  formatPoints,
-  formatWeightKg,
   selectNextCompetition,
 } from './homeCompetitionUtils';
+import HomeHeroCard, { buildCompetitionSubtitle } from './HomeHeroCard';
+import HomeSecondaryPanels from './HomeSecondaryPanels';
 import type {
   CompetitionDto,
   FishermanProfileDto,
@@ -48,46 +45,6 @@ import type {
   MyCompetitionRegistrationDto,
   SeasonBiggestCatchDto,
 } from '../../types';
-
-function getHeroTag(
-  competition: CompetitionDto,
-  isAdmin: boolean,
-  isRegistered: boolean,
-  isFull: boolean
-): { label: string; className: string } {
-  if (!isAdmin && isRegistered) {
-    return { label: 'Inscripción confirmada', className: 'embalse-tag embalse-tag--open' };
-  }
-  if (competition.status === 'RegistrationOpen') {
-    if (!isAdmin && isFull) {
-      return { label: 'Aforo completo', className: 'embalse-tag embalse-tag--closed' };
-    }
-    return { label: 'Inscripción abierta', className: 'embalse-tag embalse-tag--open' };
-  }
-  if (competition.status === 'Closed') {
-    return { label: 'Inscripción cerrada', className: 'embalse-tag embalse-tag--closed' };
-  }
-  return { label: 'Planificado', className: 'embalse-tag embalse-tag--neutral' };
-}
-
-function buildCompetitionSubtitle(competition: CompetitionDto, league: LeagueDto): string {
-  const title = formatCompetitionTitle(competition);
-  const parts: string[] = [`Jornada ${competition.competitionNumber}`];
-
-  if (league.name?.trim()) {
-    parts.push(league.name.trim());
-  }
-
-  const venue = competition.venue?.trim();
-  const zone = competition.zone?.trim();
-  if (venue && venue !== title) {
-    parts.push(zone ? `${venue} (${zone})` : venue);
-  } else if (zone) {
-    parts.push(zone);
-  }
-
-  return parts.join(' · ');
-}
 
 export default function HomePage() {
   const { hasRole } = useAuth();
@@ -316,9 +273,6 @@ export default function HomePage() {
     );
   }
 
-  const heroTag = nextCompetition
-    ? getHeroTag(nextCompetition, isAdmin, isRegistered, isFull)
-    : null;
   const heroSchedule = nextCompetition
     ? formatCompetitionSchedule(
         nextCompetition.date,
@@ -350,359 +304,40 @@ export default function HomePage() {
         {isAdmin ? 'Resumen del club' : 'Tu próximo concurso'}
       </Title>
 
-      {/* Tarjeta protagonista de la próxima jornada */}
-      <article className="embalse-hero">
-        <img src={embalseHeroUrl} alt="" aria-hidden="true" className="embalse-hero-art" />
-        <div className="embalse-hero-content">
-          {competitionsError ? (
-            <>
-              <span className="embalse-tag embalse-tag--closed">Consulta no disponible</span>
-              <h2 className="embalse-hero-title">No se pudo consultar la próxima jornada</h2>
-              <p className="embalse-hero-meta">{competitionsError}</p>
-              <Button type="button" className="embalse-cta" onClick={() => void loadDashboard()}>
-                Reintentar
-              </Button>
-            </>
-          ) : !nextCompetition ? (
-            <>
-              <span className="embalse-tag embalse-tag--neutral">Sin próximas jornadas</span>
-              <h2 className="embalse-hero-title">No hay próximas jornadas programadas</h2>
-              <p className="embalse-hero-meta">
-                Esta liga no tiene concursos pendientes o con inscripción abierta en este momento.
-                La clasificación de la temporada sigue disponible más abajo.
-              </p>
-              <Button
-                component={Link}
-                to={Routes.competitionsFor(league.id)}
-                className="embalse-cta"
-              >
-                {isAdmin ? 'Gestionar concursos →' : 'Ver concursos de la liga →'}
-              </Button>
-            </>
-          ) : (
-            <>
-              {heroTag && <span className={heroTag.className}>{heroTag.label}</span>}
-              <h2 className="embalse-hero-title">{formatCompetitionTitle(nextCompetition)}</h2>
-              <p className="embalse-hero-meta">
-                {heroSchedule && (
-                  <>
-                    {heroSchedule}
-                    <br />
-                  </>
-                )}
-                {buildCompetitionSubtitle(nextCompetition, league)}
-              </p>
+      <HomeHeroCard
+        league={league}
+        isAdmin={isAdmin}
+        competitionsError={competitionsError}
+        nextCompetition={nextCompetition}
+        heroSchedule={heroSchedule}
+        myRegistration={myRegistration}
+        myProfile={myProfile}
+        isRegistered={isRegistered}
+        isFull={isFull}
+        registrationUnknown={registrationUnknown}
+        registering={registering}
+        onRetry={() => void loadDashboard()}
+        onRequestRegister={() => {
+          setRegisterError(null);
+          setConfirmModalOpen(true);
+        }}
+      />
 
-              {!isAdmin && isRegistered && myRegistration?.assignedSpotNumber != null && (
-                <Text fw={700} c={EMBALSE_COLORS.mintBg} mb="md">
-                  Pesquera #{myRegistration.assignedSpotNumber}
-                </Text>
-              )}
+      <HomeSecondaryPanels
+        league={league}
+        isAdmin={isAdmin}
+        nextCompetition={nextCompetition}
+        remainingSpots={remainingSpots}
+        occupancyPercent={occupancyPercent}
+        rankingMode={rankingMode}
+        onChangeRankingMode={setRankingMode}
+        standingsRows={standingsRows}
+        standingsError={standingsError}
+        myStanding={myStanding}
+        myStandingIndex={myStandingIndex}
+        biggestCatch={biggestCatch}
+      />
 
-              {!isAdmin && !isRegistered && nextCompetition.status === 'RegistrationOpen' && isFull && (
-                <Text fw={600} c={EMBALSE_COLORS.rankFirstBg} mb="md">
-                  Las {nextCompetition.maxSpots} plazas disponibles están cubiertas.
-                </Text>
-              )}
-
-              {!isAdmin && !isRegistered && nextCompetition.status === 'Closed' && (
-                <Text fw={600} c={EMBALSE_COLORS.rankFirstBg} mb="md">
-                  El plazo de inscripción está cerrado.
-                </Text>
-              )}
-
-              {!isAdmin && !isRegistered && nextCompetition.status === 'Planned' && (
-                <Text fw={600} c="rgba(255, 255, 255, 0.92)" mb="md">
-                  La inscripción aún no está abierta.
-                </Text>
-              )}
-
-              {!isAdmin &&
-                !isRegistered &&
-                nextCompetition.status === 'RegistrationOpen' &&
-                !isFull &&
-                !registrationUnknown && !myProfile && (
-                  <Text fw={600} c={EMBALSE_COLORS.rankFirstBg} mb="md">
-                    Necesitas una ficha de pescador vinculada para inscribirte.
-                  </Text>
-                )}
-
-              <Group gap="sm" wrap="wrap">
-                {isAdmin ? (
-                  <Button
-                    component={Link}
-                    to={Routes.competitionsFor(league.id)}
-                    className="embalse-cta"
-                  >
-                    Gestionar concurso →
-                  </Button>
-                ) : isRegistered ? (
-                  <Button component={Link} to={Routes.Profile} className="embalse-cta">
-                    Ver mi inscripción →
-                  </Button>
-                ) : nextCompetition.status === 'RegistrationOpen' && !isFull ? (
-                  registrationUnknown ? (
-                    <Stack gap="xs">
-                      <Text role="alert">No se pudo comprobar tu inscripción.</Text>
-                      <Button className="embalse-secondary-btn" onClick={() => void loadDashboard()}>
-                        Reintentar
-                      </Button>
-                    </Stack>
-                  ) : myProfile ? (
-                    <Button
-                      type="button"
-                      className="embalse-cta"
-                      loading={registering}
-                      onClick={() => {
-                        setRegisterError(null);
-                        setConfirmModalOpen(true);
-                      }}
-                    >
-                      Inscribirme →
-                    </Button>
-                  ) : (
-                    <Button component={Link} to={Routes.Profile} className="embalse-cta">
-                      Ir a mi perfil →
-                    </Button>
-                  )
-                ) : nextCompetition.status === 'Planned' ? (
-                  <Button
-                    component={Link}
-                    to={Routes.competitionsFor(league.id)}
-                    className="embalse-secondary-btn"
-                  >
-                    Ver concursos de la liga →
-                  </Button>
-                ) : (
-                  <Button
-                    component={Link}
-                    to={Routes.competitionResultsFor(nextCompetition.id)}
-                    className="embalse-secondary-btn"
-                  >
-                    Ver concurso →
-                  </Button>
-                )}
-              </Group>
-            </>
-          )}
-        </div>
-      </article>
-
-      {/* Bloques secundarios: clasificación y panel por rol + pieza mayor */}
-      <div className="embalse-grid">
-        <section className="embalse-surface" aria-labelledby="home-standings-heading">
-          <Group justify="space-between" align="center" gap="sm" wrap="wrap">
-            <Title
-              order={2}
-              id="home-standings-heading"
-              fz={23}
-              c={EMBALSE_COLORS.textPrimary}
-              style={{ letterSpacing: '-0.02em' }}
-            >
-              Clasificación
-            </Title>
-            <nav aria-label="Modalidad de clasificación" className="embalse-toggle-group">
-              <button
-                type="button"
-                className="embalse-toggle-btn"
-                aria-pressed={rankingMode === 'points'}
-                onClick={() => setRankingMode('points')}
-              >
-                Puntos
-              </button>
-              <button
-                type="button"
-                className="embalse-toggle-btn"
-                aria-pressed={rankingMode === 'weight'}
-                onClick={() => setRankingMode('weight')}
-              >
-                Peso
-              </button>
-            </nav>
-          </Group>
-
-          {standingsError ? (
-            <Alert role="alert" color="red" variant="light" mt="md">
-              {standingsError}
-            </Alert>
-          ) : standingsRows.length === 0 ? (
-            <Text mt="md" c={EMBALSE_COLORS.textMuted}>
-              Sin resultados publicados todavía en esta liga.
-            </Text>
-          ) : (
-            <ol
-              className="embalse-rank-list"
-              aria-label={`Clasificación por ${rankingMode === 'points' ? 'puntos' : 'peso'}`}
-            >
-              {standingsRows.slice(0, 5).map((row, index) => (
-                <li key={row.fishermanId} className="embalse-rank-item">
-                  <em className="embalse-rank-chip">{index + 1}</em>
-                  <span className="embalse-rank-name">{row.fullName}</span>
-                  <b className="embalse-rank-value">
-                    {rankingMode === 'points'
-                      ? formatPoints(row.pointsAfterDiscard)
-                      : formatWeightKg(row.totalWeightGrams)}
-                  </b>
-                </li>
-              ))}
-            </ol>
-          )}
-
-          <Group mt="md">
-            <Anchor
-              component={Link}
-              to={Routes.standingsFor(league.id)}
-              fw={700}
-              c={EMBALSE_COLORS.selectedBg}
-            >
-              Ver clasificación completa →
-            </Anchor>
-          </Group>
-        </section>
-
-        <div className="embalse-side-stack">
-          {isAdmin && nextCompetition && (
-            <section className="embalse-surface" aria-labelledby="home-admin-spots-heading">
-              <Title
-                order={2}
-                id="home-admin-spots-heading"
-                fz={23}
-                c={EMBALSE_COLORS.textPrimary}
-                mb="sm"
-                style={{ letterSpacing: '-0.02em' }}
-              >
-                Inscripciones
-              </Title>
-              <Text mb="sm">
-                <strong>
-                  {nextCompetition.participantCount} de {nextCompetition.maxSpots}
-                </strong>{' '}
-                plazas ocupadas
-              </Text>
-              <Progress
-                value={occupancyPercent}
-                color={EMBALSE_COLORS.progressFill}
-                size="lg"
-                radius="xl"
-                aria-label="Plazas ocupadas"
-                mb="sm"
-              />
-              <Text c={EMBALSE_COLORS.textMuted} mb="md">
-                {remainingSpots > 0
-                  ? `Quedan ${remainingSpots} ${remainingSpots === 1 ? 'plaza libre' : 'plazas libres'}.`
-                  : 'Aforo completo.'}
-              </Text>
-              <Button
-                component={Link}
-                to={Routes.competitionResultsFor(nextCompetition.id)}
-                className="embalse-secondary-btn"
-                fullWidth
-              >
-                Ver inscritos y resultados
-              </Button>
-            </section>
-          )}
-
-          {!isAdmin && (
-            <section className="embalse-surface" aria-labelledby="home-season-heading">
-              <Title
-                order={2}
-                id="home-season-heading"
-                fz={23}
-                c={EMBALSE_COLORS.textPrimary}
-                mb="sm"
-                style={{ letterSpacing: '-0.02em' }}
-              >
-                Tu temporada
-              </Title>
-              {myStanding ? (
-                <>
-                  <Text mb="xs">
-                    <strong>{myStandingIndex + 1}.º puesto</strong> por puntos
-                  </Text>
-                  <Text mb="xs">
-                    {formatPoints(myStanding.pointsAfterDiscard)} ·{' '}
-                    {formatWeightKg(myStanding.totalWeightGrams)}
-                  </Text>
-                  <Text c={EMBALSE_COLORS.textMuted} mb="md">
-                    Has participado en {myStanding.competitionsAttended}{' '}
-                    {myStanding.competitionsAttended === 1 ? 'jornada' : 'jornadas'}
-                    {league.competitionsCount > 0 ? ` de ${league.competitionsCount}` : ''}.
-                  </Text>
-                </>
-              ) : (
-                <Text c={EMBALSE_COLORS.textMuted} mb="md">
-                  Todavía no tienes resultados puntuados en esta temporada.
-                </Text>
-              )}
-              <Button
-                component={Link}
-                to={Routes.Profile}
-                className="embalse-secondary-btn"
-                fullWidth
-              >
-                Ir a mi perfil
-              </Button>
-            </section>
-          )}
-
-          <section className="embalse-surface" aria-labelledby="home-biggest-catch-heading">
-            <Group gap="xs" mb="sm">
-              <ThemeIcon
-                variant="filled"
-                color={EMBALSE_COLORS.rankFirstBg}
-                size="md"
-                radius="md"
-                styles={{
-                  root: {
-                    backgroundColor: EMBALSE_COLORS.rankFirstBg,
-                    color: EMBALSE_COLORS.ctaText,
-                  },
-                }}
-              >
-                <IconCrown size={18} aria-hidden="true" />
-              </ThemeIcon>
-              <Title
-                order={2}
-                id="home-biggest-catch-heading"
-                fz={21}
-                c={EMBALSE_COLORS.textPrimary}
-                style={{ letterSpacing: '-0.02em' }}
-              >
-                Pieza Mayor del Año
-              </Title>
-            </Group>
-            {!biggestCatch ? (
-              <Text c={EMBALSE_COLORS.textMuted}>Sin pieza mayor registrada todavía.</Text>
-            ) : (
-              <Stack gap={4}>
-                <Text fw={700} fz="lg">
-                  {biggestCatch.fishermanName}
-                </Text>
-                <Text
-                  fw={800}
-                  fz={26}
-                  c={EMBALSE_COLORS.selectedBg}
-                  style={{ fontVariantNumeric: 'tabular-nums' }}
-                >
-                  {formatWeightKg(biggestCatch.weightInGrams)}
-                </Text>
-                <Group gap={6} mt={2}>
-                  <IconCalendar size={16} color={EMBALSE_COLORS.textMuted} aria-hidden="true" />
-                  <Text size="sm" c={EMBALSE_COLORS.textMuted}>
-                    {biggestCatch.competitionName || `Concurso ${biggestCatch.competitionNumber}`}
-                    {biggestCatch.competitionDate
-                      ? ` · ${new Date(biggestCatch.competitionDate).toLocaleDateString('es-ES')}`
-                      : ''}
-                  </Text>
-                </Group>
-              </Stack>
-            )}
-          </section>
-        </div>
-      </div>
-
-      {/* Modal de confirmación de inscripción real del socio */}
       <Modal
         opened={confirmModalOpen}
         onClose={() => {

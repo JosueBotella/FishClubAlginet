@@ -39,11 +39,36 @@ describe('Tema Embalse (NFR-008)', () => {
     const navLinkStyles = theme.components?.NavLink?.styles as
       | { root?: { minHeight?: number } }
       | undefined;
+    const actionIconStyles = theme.components?.ActionIcon?.styles as
+      | { root?: { minWidth?: number; minHeight?: number } }
+      | undefined;
+    const passwordInnerStyles = theme.components?.PasswordInput?.styles as
+      | { innerInput?: { minHeight?: number } }
+      | undefined;
+    const passwordDefaults = theme.components?.PasswordInput?.defaultProps as
+      | { visibilityToggleButtonProps?: Record<string, string> }
+      | undefined;
 
     expect(buttonStyles?.root?.minHeight).toBeGreaterThanOrEqual(48);
     expect(textInputStyles?.input?.minHeight).toBeGreaterThanOrEqual(48);
     expect(textInputStyles?.input?.fontSize).toBeGreaterThanOrEqual(17);
     expect(passwordInputStyles?.input?.minHeight).toBeGreaterThanOrEqual(48);
+    expect(passwordInnerStyles?.innerInput?.minHeight).toBeGreaterThanOrEqual(48);
+    expect(passwordDefaults?.visibilityToggleButtonProps?.['aria-label']).toBeTruthy();
     expect(navLinkStyles?.root?.minHeight).toBeGreaterThanOrEqual(48);
+    expect(actionIconStyles?.root?.minWidth).toBeGreaterThanOrEqual(48);
+    expect(actionIconStyles?.root?.minHeight).toBeGreaterThanOrEqual(48);
+  });
+
+  it('configura componentes compartidos de tabla e insignias coherentes con Embalse', () => {
+    const badgeStyles = theme.components?.Badge?.styles as
+      | { root?: { flexShrink?: number } }
+      | undefined;
+    const tableDefaults = theme.components?.Table?.defaultProps as
+      | { borderColor?: string }
+      | undefined;
+
+    expect(badgeStyles?.root?.flexShrink).toBe(0);
+    expect(tableDefaults?.borderColor).toBe(EMBALSE_COLORS.divider);
   });
 });

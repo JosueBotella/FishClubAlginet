@@ -132,6 +132,9 @@ export const theme = createTheme({
       defaultProps: {
         size: 'md',
         radius: 'md',
+        visibilityToggleButtonProps: {
+          'aria-label': 'Alternar visibilidad de clave',
+        },
       },
       styles: {
         input: {
@@ -142,7 +145,7 @@ export const theme = createTheme({
           color: EMBALSE_COLORS.textPrimary,
         },
         innerInput: {
-          minHeight: 46,
+          minHeight: 48,
           fontSize: 17,
           color: EMBALSE_COLORS.textPrimary,
         },
@@ -217,8 +220,31 @@ export const theme = createTheme({
       },
       styles: {
         root: {
-          minWidth: 44,
-          minHeight: 44,
+          minWidth: 48,
+          minHeight: 48,
+        },
+      },
+    },
+    Badge: {
+      styles: {
+        root: {
+          flexShrink: 0,
+        },
+      },
+    },
+    Table: {
+      defaultProps: {
+        stripedColor: '#F7F9F4',
+        highlightOnHoverColor: '#EDF5EF',
+        borderColor: EMBALSE_COLORS.divider,
+      },
+      styles: {
+        thead: {
+          backgroundColor: '#EDF5EF',
+        },
+        th: {
+          color: EMBALSE_COLORS.textPrimary,
+          fontWeight: 700,
         },
       },
     },

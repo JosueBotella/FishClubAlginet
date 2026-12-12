@@ -488,14 +488,32 @@ describe('HomePage — Portada Embalse por rol y estados (FR-PORT-007, NFR-008)'
     expect(items[0]).toHaveTextContent(/24[.,]800\s*kg/);
     expect(items[1]).toHaveTextContent('A. Ferrer');
 
-    // Enlace a clasificación completa y Pieza Mayor accesible
-    expect(screen.getByRole('link', { name: /Ver clasificación completa/i })).toHaveAttribute(
-      'href',
-      '/leagues/league-2026/standings',
-    );
+    // Enlace a clasificación completa (objetivo táctil accesible) y Pieza Mayor accesible
+    const fullStandingsLink = screen.getByRole('link', { name: /Ver clasificación completa/i });
+    expect(fullStandingsLink).toHaveAttribute('href', '/leagues/league-2026/standings');
+    expect(fullStandingsLink).toHaveClass('embalse-text-link');
     expect(screen.getByText(/Pieza Mayor del Año/i)).toBeInTheDocument();
     expect(screen.getByText(/3[.,]420\s*kg/)).toBeInTheDocument();
     expect(screen.getByText(/Embalse de Bellús/i)).toBeInTheDocument();
+  });
+
+  it('para socio ante concurso planificado informa que la inscripción aún no está abierta y no ofrece inscribirse', async () => {
+    mockedGetCompetitionsByLeague.mockResolvedValue([
+      makeOpenCompetition({ status: 'Planned' }),
+    ]);
+
+    renderHome();
+
+    await waitFor(() => {
+      expect(screen.getByText('Planificado')).toBeInTheDocument();
+    });
+
+    expect(screen.getByText(/La inscripción aún no está abierta/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Inscribirme/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Ver concursos de la liga/i })).toHaveAttribute(
+      'href',
+      '/leagues/league-2026/competitions',
+    );
   });
 
   it('omite campos opcionales ausentes sin inventar datos ni imprimir valores nulos', async () => {
