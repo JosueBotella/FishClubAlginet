@@ -1,0 +1,419 @@
+/* Estilo visual «Embalse» — FishClub Alginet (NFR-008, FR-PORT-007) */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: #f2f3e9;
+  color: #0c3636;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* Anillo de foco visible de alto contraste en toda la aplicación */
+:is(a, button, input, select, textarea, [role='tab'], [tabindex]):focus-visible {
+  outline: 4px solid #db7734 !important;
+  outline-offset: 3px !important;
+}
+
+/* Cabecera y navegación Embalse */
+.embalse-header {
+  background-color: #082f32;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(146, 224, 187, 0.16);
+}
+
+.embalse-brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.embalse-brand-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.embalse-wave {
+  color: #92e0bb;
+  font-style: italic;
+  font-weight: 800;
+}
+
+.embalse-header-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+  font-size: 15px;
+  transition: background-color 120ms ease;
+}
+
+.embalse-header-logout:hover {
+  background-color: rgba(255, 191, 98, 0.22);
+}
+
+.embalse-navbar {
+  background-color: #fffefa;
+  border-right: 1px solid #dfe4d8;
+}
+
+.embalse-nav-link {
+  color: #0c3636;
+  min-height: 48px;
+  border-radius: 12px;
+  margin-bottom: 4px;
+}
+
+.embalse-nav-link[data-active='true'] {
+  background-color: #126054 !important;
+  color: #ffffff !important;
+}
+
+.embalse-nav-link:not([data-active='true']):hover {
+  background-color: #edf5ef;
+}
+
+/* Superficies y botones Embalse */
+.embalse-surface {
+  background-color: #fffefa;
+  border: 1px solid #dfe4d8;
+  border-radius: 24px;
+  padding: 24px;
+}
+
+.embalse-cta {
+  background-color: #ffbf62 !important;
+  color: #152f2d !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  min-height: 48px !important;
+  padding-inline: 20px !important;
+}
+
+.embalse-cta:hover:not(:disabled) {
+  background-color: #f2af4a !important;
+}
+
+.embalse-cta:disabled {
+  background-color: #e4d7be !important;
+  color: #466762 !important;
+}
+
+.embalse-secondary-btn {
+  background-color: #dce7dc !important;
+  color: #143b3a !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  font-weight: 650 !important;
+  min-height: 48px !important;
+  padding-inline: 17px !important;
+}
+
+.embalse-secondary-btn:hover:not(:disabled) {
+  background-color: #cddccd !important;
+}
+
+.embalse-toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.embalse-toggle-btn {
+  background-color: #dce7dc;
+  color: #143b3a;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 650;
+  padding: 9px 15px;
+  min-height: 48px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.embalse-toggle-btn:hover {
+  background-color: #cddccd;
+}
+
+.embalse-toggle-btn[aria-pressed='true'] {
+  background-color: #126054;
+  color: #ffffff;
+}
+
+/* Etiquetas de estado */
+.embalse-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.embalse-tag--open {
+  background-color: #b4edc9;
+  color: #0c4237;
+}
+
+.embalse-tag--closed {
+  background-color: #ffda90;
+  color: #152f2d;
+}
+
+.embalse-tag--neutral {
+  background-color: #dce7dc;
+  color: #143b3a;
+}
+
+/* Tarjeta protagonista (Hero) con paisaje vectorial decorativo */
+.embalse-hero {
+  position: relative;
+  background-color: #0b4445;
+  color: #ffffff;
+  border-radius: 24px;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 34px;
+}
+
+.embalse-hero-art {
+  position: absolute;
+  height: 100%;
+  width: auto;
+  right: 0;
+  top: 0;
+  z-index: -2;
+  pointer-events: none;
+  user-select: none;
+}
+
+.embalse-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #0b4445 28%, rgba(11, 68, 69, 0.88) 48%, rgba(11, 68, 69, 0.15) 84%);
+}
+
+.embalse-hero-content {
+  position: relative;
+  max-width: 58ch;
+  overflow-wrap: anywhere;
+}
+
+.embalse-hero-title {
+  font-size: clamp(26px, 4vw, 44px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 16px 0 8px;
+  color: #ffffff;
+}
+
+.embalse-hero-meta {
+  margin: 6px 0 20px;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* Banner Embalse compacto para pantalla de Login */
+.embalse-login-banner {
+  position: relative;
+  background-color: #0b4445;
+  color: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 20px 22px;
+  margin-bottom: 20px;
+}
+
+.embalse-login-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #082f32 38%, rgba(11, 68, 69, 0.86) 62%, rgba(11, 68, 69, 0.25) 100%);
+}
+
+/* Rejilla de portada (1 columna en móvil, 2 columnas cuando caben) */
+.embalse-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 22px;
+  align-items: start;
+}
+
+.embalse-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Lista de clasificación en portada */
+.embalse-rank-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+}
+
+.embalse-rank-item {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid #dce5de;
+}
+
+.embalse-rank-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background-color: #e6eee6;
+  color: #0c3636;
+  font-weight: 700;
+  font-size: 16px;
+  font-style: normal;
+  flex-shrink: 0;
+}
+
+.embalse-rank-item:first-child .embalse-rank-chip {
+  background-color: #ffda90;
+  color: #152f2d;
+}
+
+.embalse-rank-name {
+  font-weight: 500;
+  color: #0c3636;
+  overflow-wrap: anywhere;
+}
+
+.embalse-rank-value {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #0c3636;
+}
+
+/* Tablas anchas con desplazamiento interno seguro en móvil */
+.mantine-Table-scrollContainer {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Adaptación móvil prioritaria (<= 780px) */
+.embalse-grid > *,
+.embalse-side-stack > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:is(.embalse-cta, .embalse-secondary-btn).mantine-Button-root {
+  height: auto;
+  padding-block: 10px;
+  max-width: 100%;
+}
+
+:is(.embalse-cta, .embalse-secondary-btn) .mantine-Button-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+@media (min-width: 781px) {
+  .embalse-hero-art {
+    mask-image: linear-gradient(90deg, transparent, black 35%);
+  }
+}
+
+@media (min-width: 48em) and (max-width: 66em) {
+  .embalse-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 780px) {
+  .embalse-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .embalse-surface {
+    padding: 19px;
+  }
+
+  .embalse-hero {
+    padding: 152px 20px 23px;
+  }
+
+  .embalse-hero-art {
+    height: 225px;
+    right: -12px;
+    top: 0;
+  }
+
+  .embalse-hero::before {
+    background: linear-gradient(
+      0deg,
+      #0b4445 calc(100% - 205px),
+      rgba(11, 68, 69, 0.82) calc(100% - 140px),
+      transparent calc(100% - 85px)
+    );
+  }
+
+  .embalse-hero .embalse-cta,
+  .embalse-hero .embalse-secondary-btn {
+    width: 100%;
+  }
+
+  .embalse-rank-item {
+    font-size: 16px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .embalse-brand-btn {
+    font-size: 18px;
+  }
+
+  .embalse-surface {
+    padding: 16px;
+  }
+
+  .embalse-hero {
+    padding: 144px 16px 20px;
+  }
+}

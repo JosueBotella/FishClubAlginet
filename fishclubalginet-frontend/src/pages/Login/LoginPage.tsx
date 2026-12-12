@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  Box,
   Card,
   TextInput,
   PasswordInput,
@@ -8,7 +9,6 @@ import {
   Title,
   Text,
   Stack,
-  Center,
   Alert,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
@@ -16,6 +16,8 @@ import { IconLogin, IconAlertCircle } from '@tabler/icons-react';
 import { useAuth } from '../../hooks';
 import { authApi } from '../../api';
 import { Routes } from '../../constants';
+import { EMBALSE_COLORS } from '../../theme/theme';
+import embalseHeroUrl from '../../assets/embalse-hero.svg';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -58,36 +60,86 @@ export default function LoginPage() {
   };
 
   return (
-    <Center h="100vh" bg="gray.1">
-      <Card shadow="md" padding="xl" radius="md" w={400} withBorder>
-        <Stack gap="xs" align="center" mb="lg">
-          <Title order={3}>Bienvenido</Title>
-          <Text c="dimmed" size="sm">
-            Introduce tus credenciales
+    <Box
+      mih="100dvh"
+      bg={EMBALSE_COLORS.pageBg}
+      px="md"
+      py="lg"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Card
+        className="embalse-surface"
+        shadow="sm"
+        padding="xl"
+        radius="xl"
+        w="100%"
+        maw={440}
+        withBorder
+      >
+        <div className="embalse-login-banner">
+          <img
+            src={embalseHeroUrl}
+            alt=""
+            aria-hidden="true"
+            className="embalse-hero-art"
+          />
+          <Text fw={700} fz={21} c="white" style={{ letterSpacing: '-0.03em' }}>
+            <span className="embalse-wave" aria-hidden="true">
+              ≈
+            </span>{' '}
+            FishClub Alginet
+          </Text>
+          <Text size="sm" c="rgba(255, 255, 255, 0.92)" mt={4}>
+            Club de Pesca Deportiva · Portal de socios
+          </Text>
+        </div>
+
+        <Stack gap={4} mb="lg">
+          <Title order={2} fz={24} c={EMBALSE_COLORS.textPrimary}>
+            Acceso al portal
+          </Title>
+          <Text c={EMBALSE_COLORS.textMuted} size="sm">
+            Introduce tus credenciales para consultar jornadas y clasificaciones.
           </Text>
         </Stack>
 
-        <form onSubmit={form.onSubmit(handleSubmit)}>
+        <form onSubmit={form.onSubmit(handleSubmit)} noValidate>
           <Stack gap="md">
             <TextInput
               label="Email"
               placeholder="ejemplo@correo.com"
+              inputMode="email"
               autoComplete="username"
               {...form.getInputProps('userName')}
             />
 
             <PasswordInput
               label="Contraseña"
-              placeholder="******"
+              placeholder="Introduce tu contraseña"
               autoComplete="current-password"
               {...form.getInputProps('password')}
             />
 
             {error && (
               <Alert
-                icon={<IconAlertCircle size={16} />}
+                role="alert"
+                icon={<IconAlertCircle size={18} aria-hidden="true" />}
                 color="red"
                 variant="light"
+                styles={{
+                  root: {
+                    backgroundColor: EMBALSE_COLORS.errorBg,
+                    border: `1px solid ${EMBALSE_COLORS.errorBorder}`,
+                  },
+                  message: {
+                    color: EMBALSE_COLORS.errorText,
+                    fontWeight: 600,
+                  },
+                }}
               >
                 {error}
               </Alert>
@@ -97,14 +149,15 @@ export default function LoginPage() {
               type="submit"
               fullWidth
               loading={isLoading}
-              leftSection={<IconLogin size={18} />}
+              leftSection={<IconLogin size={18} aria-hidden="true" />}
+              className="embalse-cta"
               mt="xs"
             >
-              Iniciar Sesión
+              Iniciar sesión
             </Button>
           </Stack>
         </form>
       </Card>
-    </Center>
+    </Box>
   );
 }
