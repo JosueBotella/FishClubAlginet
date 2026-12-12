@@ -20,15 +20,20 @@ public class AuthService : IAuthService
     public async Task<string?> LoginAsync(LoginDto loginDto)
     {
         var identifier = (!string.IsNullOrWhiteSpace(loginDto.UserName) ? loginDto.UserName : (loginDto.Email ?? string.Empty)).Trim();
-        var user = await _userManager.FindByEmailAsync(identifier) 
+        var user = await _userManager.FindByEmailAsync(identifier)
                    ?? await _userManager.FindByNameAsync(identifier);
 
-        if (user != null && await _userManager.CheckPasswordAsync(user, loginDto.Password))
+        if (user is null || await _userManager.IsLockedOutAsync(user))
         {
-            return await GenerateJwtTokenAsync(user);
+            return null;
         }
 
-        return null;
+        if (!await _userManager.CheckPasswordAsync(user, loginDto.Password))
+        {
+            return null;
+        }
+
+        return await GenerateJwtTokenAsync(user);
     }
 
 
@@ -47,8 +52,24 @@ public class AuthService : IAuthService
         return await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
     }
 
-    private async Task<string> GenerateJwtTokenAsync(IdentityUser user)
+    private async Task<string?> GenerateJwtTokenAsync(IdentityUser user)
     {
+        var securityStamp = await _userManager.GetSecurityStampAsync(user);
+        if (string.IsNullOrWhiteSpace(securityStamp))
+        {
+            var stampUpdateResult = await _userManager.UpdateSecurityStampAsync(user);
+            if (!stampUpdateResult.Succeeded)
+            {
+                return null;
+            }
+
+            securityStamp = await _userManager.GetSecurityStampAsync(user);
+            if (string.IsNullOrWhiteSpace(securityStamp))
+            {
+                return null;
+            }
+        }
+
         var jwtSettings = _configuration.GetSection(ApplicationConstants.Authentication.JwtSection);
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["SecretKey"]!));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -58,7 +79,10 @@ public class AuthService : IAuthService
             new Claim(JwtRegisteredClaimNames.Sub, user.Id),
             new Claim(JwtRegisteredClaimNames.Email, user.Email!),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            new Claim(ClaimTypes.NameIdentifier, user.Id)
+            new Claim(ClaimTypes.NameIdentifier, user.Id),
+            new Claim(
+                ApplicationConstants.Authentication.SecurityStampVersionClaimType,
+                SecurityStampVersionHasher.ComputeHash(user.Id, securityStamp))
         };
 
         var roles = await _userManager.GetRolesAsync(user);
@@ -68,7 +92,7 @@ public class AuthService : IAuthService
             issuer: jwtSettings["Issuer"],
             audience: jwtSettings["Audience"],
             claims: claims,
-            expires: DateTime.Now.AddMinutes(double.Parse(jwtSettings["DurationInMinutes"]!)),
+            expires: DateTime.UtcNow.AddMinutes(double.Parse(jwtSettings["DurationInMinutes"]!, CultureInfo.InvariantCulture)),
             signingCredentials: creds
         );
 

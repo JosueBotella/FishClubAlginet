@@ -65,7 +65,34 @@ public class UserManagementService : IUserManagementService
                 Description = $"User with id '{userId}' was not found."
             });
 
-        return await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+        var previousLockoutEnabled = user.LockoutEnabled;
+        var previousLockoutEnd = user.LockoutEnd;
+        var previousSecurityStamp = user.SecurityStamp;
+
+        user.LockoutEnabled = true;
+        user.LockoutEnd = DateTimeOffset.MaxValue;
+        user.SecurityStamp = GenerateSecurityStamp(previousSecurityStamp);
+
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            user.LockoutEnabled = previousLockoutEnabled;
+            user.LockoutEnd = previousLockoutEnd;
+            user.SecurityStamp = previousSecurityStamp;
+        }
+
+        return result;
+    }
+
+    private static string GenerateSecurityStamp(string? previousSecurityStamp)
+    {
+        string newStamp;
+        do
+        {
+            newStamp = Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(32));
+        } while (string.Equals(newStamp, previousSecurityStamp, StringComparison.Ordinal));
+
+        return newStamp;
     }
 
     public async Task<IdentityResult> UnblockUserAsync(string userId)

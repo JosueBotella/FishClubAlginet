@@ -17,6 +17,7 @@ public static class ApplicationConstants
     public static class Authentication
     {
         public const string JwtSection = "JwtSettings";
+        public const string SecurityStampVersionClaimType = "ssv";
     }
 
     public static class Roles

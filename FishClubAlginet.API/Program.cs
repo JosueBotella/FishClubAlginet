@@ -21,6 +21,7 @@ builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericReposito
 builder.Services.AddScoped<IUnitOfWork, UnitOfWorkService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+builder.Services.AddScoped<ITokenSessionValidator, TokenSessionValidator>();
 
 // Application layer: MediatR + ValidationPipelineBehavior + FluentValidation validators
 builder.Services.AddApplication();
@@ -66,6 +67,20 @@ builder.Services.AddAuthentication(options => {
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!)),
         RoleClaimType = "role",
         NameClaimType = JwtRegisteredClaimNames.Email
+    };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var sessionValidator = context.HttpContext.RequestServices
+                .GetRequiredService<ITokenSessionValidator>();
+
+            if (!await sessionValidator.IsSessionValidAsync(context.Principal))
+            {
+                context.Fail("Token session is no longer valid.");
+            }
+        }
     };
 });
 
