@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" aria-hidden="true">
+  <defs>
+    <linearGradient id="embalse-sky" x2="0" y2="1">
+      <stop stop-color="#6fb8b1"/>
+      <stop offset=".55" stop-color="#ffce87"/>
+      <stop offset="1" stop-color="#e98d67"/>
+    </linearGradient>
+    <linearGradient id="embalse-water" x2="0" y2="1">
+      <stop stop-color="#72bdb0"/>
+      <stop offset="1" stop-color="#09464d"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#embalse-sky)" d="M0 0H640V340H0z"/>
+  <circle cx="455" cy="112" r="63" fill="#fff0b0"/>
+  <path fill="#77978a" d="M0 85L145 123 240 88 336 119 380 107 488 146 590 92 640 105V196H0"/>
+  <path fill="#397775" d="M0 130L158 95 330 150 420 140 489 155 640 111V184H0"/>
+  <path fill="#125356" d="M0 126Q190 102 303 154T640 135V187H0"/>
+  <path fill="url(#embalse-water)" d="M0 172H640V340H0z"/>
+  <g stroke="#ffdb93" stroke-width="4" stroke-linecap="round">
+    <path d="M406 178h90m-108 9h126m-91 10h52m-75 11h94m-65 11h40m-59 13h68m-36 11h22"/>
+  </g>
+  <path d="M353 64q7 -5 13 3q4 -9 14 -9m-70 25q7 -4 13 2q6 -8 13 -7" fill="none" stroke="#15444a" stroke-width="3"/>
+  <g fill="#092f34">
+    <path d="M640 205Q550 215 525 250L362 293 210 340H640"/>
+    <circle cx="514" cy="154" r="9"/>
+    <path d="M499 151h25l-4 -6h-12zM510 162q20 -7 20 34l-4 40h-10l-2 -37 -6 42h-10l8 -52 -12 1 -11 -14 5 -4 12 9z"/>
+    <path d="M490 180Q385 53 273 132" fill="none" stroke="#092f34" stroke-width="3"/>
+    <path d="M273 132v95" stroke="#163637"/>
+    <path d="M601 244l-40 -86 44 66 -8 -125 22 107 21 -143v198z"/>
+  </g>
+</svg>

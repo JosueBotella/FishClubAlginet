@@ -44,6 +44,7 @@ import {
   updateBiggestCatchConfig,
 } from '../../api/competitionsApi';
 import { getFishermen } from '../../api/fishermenApi';
+import { EMBALSE_COLORS } from '../../theme/theme';
 import type { CompetitionDto, CompetitionResultDto, FishermanDto } from '../../types';
 
 const PAGE_SIZE = 10;
@@ -296,17 +297,27 @@ export default function CompetitionResultsPage() {
     : 'Editar resultado';
 
   return (
-    <Container size="lg" py="md">
-      <Group mb="md">
-        <ActionIcon variant="subtle" onClick={() => navigate(-1)} title="Volver">
+    <Container className="club-page" size="xl" py="md">
+      <Group className="club-heading" mb="md">
+        <ActionIcon variant="subtle" onClick={() => navigate(-1)} title="Volver" aria-label="Volver">
           <IconChevronLeft size={20} />
         </ActionIcon>
-        <Title order={3}>
+        <Title order={1}>
           <Group gap={6} component="span">
             <IconMedal size={22} />
             Resultados del concurso
             {competition && (
-              <Badge color="gray" variant="outline" ml={4}>
+              <Badge
+                ml={4}
+                radius="xl"
+                styles={{
+                  root: {
+                    backgroundColor: EMBALSE_COLORS.mintBg,
+                    color: EMBALSE_COLORS.mintText,
+                    fontWeight: 700,
+                  },
+                }}
+              >
                 #{competition.competitionNumber}
               </Badge>
             )}
@@ -323,7 +334,7 @@ export default function CompetitionResultsPage() {
       {isAdmin && competition && !canEditResults && results.length > 0 && (
         <Alert
           icon={<IconInfoCircle size={18} />}
-          color="blue"
+          color="embalse"
           variant="light"
           mb="md"
         >
@@ -378,6 +389,7 @@ export default function CompetitionResultsPage() {
         <Text c="dimmed" ta="center" py="xl">No hay inscripciones en este concurso.</Text>
       ) : (
         <>
+          <div className="club-matrix" tabIndex={0} role="region" aria-label="Resultados por pescador">
           <Table striped highlightOnHover withTableBorder>
             <Table.Thead>
               <Table.Tr>
@@ -445,6 +457,7 @@ export default function CompetitionResultsPage() {
               ))}
             </Table.Tbody>
           </Table>
+          </div>
 
           {totalResultsPages > 1 && (
             <Group justify="center" mt="md">
@@ -534,9 +547,10 @@ export default function CompetitionResultsPage() {
           size="lg"
         >
           <Stack gap="sm">
-            <Group>
+            <Group className="club-filter">
               <TextInput
-                placeholder="Buscar por nombre..."
+                aria-label="Buscar por nombre..."
+          placeholder="Buscar por nombre..."
                 leftSection={<IconSearch size={16} />}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.currentTarget.value)}
@@ -576,11 +590,12 @@ export default function CompetitionResultsPage() {
             ) : fishermen.length === 0 ? (
               <Text c="dimmed" ta="center" py="md">No se encontraron pescadores.</Text>
             ) : (
-              <Table highlightOnHover withRowBorders>
+              <Table className="club-picker" highlightOnHover withRowBorders>
                 <Table.Thead>
                   <Table.Tr>
                     <Table.Th style={{ width: 40 }}>
                       <Checkbox
+                        aria-label="Seleccionar página"
                         checked={allPageSelected}
                         indeterminate={!allPageSelected && selectablePage.some((f) => selectedIds.has(f.id))}
                         disabled={selectablePage.length === 0}
@@ -603,6 +618,7 @@ export default function CompetitionResultsPage() {
                       >
                         <Table.Td>
                           <Checkbox
+                            aria-label={`Seleccionar ${f.firstName} ${f.lastName}`}
                             checked={enrolled || selectedIds.has(f.id)}
                             disabled={enrolled}
                             onChange={() => !enrolled && toggleSelect(f.id)}

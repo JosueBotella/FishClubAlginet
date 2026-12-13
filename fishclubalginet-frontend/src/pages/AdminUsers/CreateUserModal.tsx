@@ -5,6 +5,7 @@ import {
   PasswordInput,
   Select,
   Button,
+  Group,
   Stack,
   Alert,
 } from '@mantine/core';
@@ -34,11 +35,11 @@ export default function CreateUserModal({
     },
     validate: {
       email: (v) =>
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? null : 'Email no valido',
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? null : 'Email no válido',
       password: (v) =>
-        v.length >= 6 ? null : 'Minimo 6 caracteres',
+        v.length >= 6 ? null : 'Mínimo 6 caracteres',
       role: (v) =>
-        ['Admin', 'Fisherman'].includes(v) ? null : 'Rol no valido',
+        ['Admin', 'Fisherman'].includes(v) ? null : 'Rol no válido',
     },
   });
 
@@ -77,7 +78,7 @@ export default function CreateUserModal({
     <Modal opened={opened} onClose={handleClose} title="Crear usuario">
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <Stack>
-          {error && <Alert color="red">{error}</Alert>}
+          {error && <Alert role="alert" color="red">{error}</Alert>}
 
           <TextInput
             label="Email"
@@ -87,8 +88,8 @@ export default function CreateUserModal({
           />
 
           <PasswordInput
-            label="Contrasena"
-            placeholder="Minimo 6 caracteres"
+            label="Contraseña"
+            placeholder="Mínimo 6 caracteres"
             required
             {...form.getInputProps('password')}
           />
@@ -103,9 +104,14 @@ export default function CreateUserModal({
             {...form.getInputProps('role')}
           />
 
-          <Button type="submit" loading={loading} fullWidth>
-            Crear
-          </Button>
+          <Group justify="flex-end" mt="xs">
+            <Button type="button" className="embalse-secondary-btn" onClick={handleClose} disabled={loading}>
+              Cancelar
+            </Button>
+            <Button type="submit" className="embalse-cta" loading={loading}>
+              Crear
+            </Button>
+          </Group>
         </Stack>
       </form>
     </Modal>

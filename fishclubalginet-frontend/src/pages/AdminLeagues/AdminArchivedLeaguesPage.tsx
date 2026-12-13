@@ -83,12 +83,12 @@ export default function AdminArchivedLeaguesPage() {
   };
 
   return (
-    <Container size="lg" py="md">
-      <Group mb="md">
+    <Container className="club-page" size="xl" py="md">
+      <Group className="club-heading" mb="md">
         <ActionIcon variant="subtle" onClick={() => navigate(Routes.Leagues)} title="Volver a ligas">
           <IconChevronLeft size={20} />
         </ActionIcon>
-        <Title order={3}>
+        <Title order={1}>
           <Group gap={6} component="span">
             <IconHistory size={22} />
             Histórico de ligas archivadas
@@ -112,7 +112,7 @@ export default function AdminArchivedLeaguesPage() {
         </Text>
       ) : (
         <>
-          <Table striped highlightOnHover withTableBorder>
+          <Table className="club-records" striped highlightOnHover withTableBorder>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>Nombre</Table.Th>
@@ -125,22 +125,22 @@ export default function AdminArchivedLeaguesPage() {
             <Table.Tbody>
               {leagues.map((l) => (
                 <Table.Tr key={l.id}>
-                  <Table.Td>
+                  <Table.Td data-label="Nombre">
                     <Text size="sm" fw={500}>{l.name}</Text>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label="Año">
                     <Text size="sm">{l.year}</Text>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label="Estado">
                     <Badge color="gray" variant="light">Archivada</Badge>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label="Concursos">
                     <Text size="sm">{l.competitionsCount}</Text>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label="Acciones">
                     <Group gap={4}>
                       <Tooltip label="Ver concursos">
-                        <ActionIcon
+                        <ActionIcon aria-label="Ver concursos"
                           variant="subtle"
                           color="teal"
                           onClick={() => navigate(Routes.competitionsFor(l.id))}
@@ -149,9 +149,9 @@ export default function AdminArchivedLeaguesPage() {
                         </ActionIcon>
                       </Tooltip>
                       <Tooltip label="Desarchivar">
-                        <ActionIcon
+                        <ActionIcon aria-label="Desarchivar"
                           variant="subtle"
-                          color="blue"
+                          color="embalse"
                           onClick={() => setUnarchiveTarget(l)}
                         >
                           <IconArchiveOff size={18} />

@@ -109,7 +109,7 @@ async function executeAction(type: ActionType, competitionId: string): Promise<v
 function statusBadge(status: CompetitionDto['status']) {
   switch (status) {
     case 'Planned':          return <Badge color="gray" variant="light">Planificado</Badge>;
-    case 'RegistrationOpen': return <Badge color="blue" variant="filled">Inscripción abierta</Badge>;
+    case 'RegistrationOpen': return <Badge color="embalse" variant="filled">Inscripción abierta</Badge>;
     case 'Closed':           return <Badge color="orange" variant="light">Inscripción cerrada</Badge>;
     case 'ResultsDraft':     return <Badge color="yellow" variant="filled">Resultados en borrador</Badge>;
     case 'ResultsValidated': return <Badge color="green" variant="filled">Resultados validados</Badge>;
@@ -192,8 +192,8 @@ export default function AdminCompetitionsPage() {
   const confirmConfig = pendingAction ? ACTION_CONFIG[pendingAction.type] : null;
 
   return (
-    <Container size="xl" py="md">
-      <Group mb="md">
+    <Container className="club-page" size="xl" py="md">
+      <Group className="club-heading" mb="md">
         <ActionIcon
           variant="subtle"
           onClick={() => navigate(isAdmin ? Routes.Leagues : Routes.Standings)}
@@ -201,7 +201,7 @@ export default function AdminCompetitionsPage() {
         >
           <IconChevronLeft size={20} />
         </ActionIcon>
-        <Title order={3}>
+        <Title order={1}>
           <Group gap={6} component="span">
             <IconCalendarEvent size={22} />
             Concursos de la liga
@@ -233,7 +233,7 @@ export default function AdminCompetitionsPage() {
           No hay concursos en esta liga.
         </Text>
       ) : (
-        <Table striped highlightOnHover withTableBorder>
+        <Table className="club-records" striped highlightOnHover withTableBorder>
           <Table.Thead>
             <Table.Tr>
               <Table.Th>#</Table.Th>
@@ -250,36 +250,36 @@ export default function AdminCompetitionsPage() {
           <Table.Tbody>
             {competitions.map((c) => (
               <Table.Tr key={c.id}>
-                <Table.Td>
+                <Table.Td data-label="#">
                   <Text size="sm" fw={600}>{c.competitionNumber}</Text>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td data-label="Nombre">
                   <Text size="sm">{c.name ?? '—'}</Text>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td data-label="Fecha">
                   <Text size="sm">{new Date(c.date).toLocaleDateString('es-ES')}</Text>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td data-label="Horario">
                   <Text size="sm">{formatTime(c.startTime)} – {formatTime(c.endTime)}</Text>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td data-label="Lugar / Zona">
                   <Text size="sm">{c.venue} / {c.zone}</Text>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td data-label="Modalidad">
                   <Text size="sm">
                     {c.subspecialty === 'AguaDulce' ? 'Agua dulce' : c.subspecialty} · {c.category}
                   </Text>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td data-label="Plazas">
                   <Text size="sm">{c.participantCount} / {c.maxSpots}</Text>
                 </Table.Td>
-                <Table.Td>{statusBadge(c.status)}</Table.Td>
-                <Table.Td>
+                <Table.Td data-label="Estado">{statusBadge(c.status)}</Table.Td>
+                <Table.Td data-label="Acciones">
                   <Group gap={4}>
                     {/* Botones de gestión exclusivos de Admin */}
                     {isAdmin && c.status === 'Planned' && (
                       <Tooltip label="Abrir inscripción">
-                        <ActionIcon variant="subtle" color="blue" onClick={() => requestAction(c, 'openRegistration')}>
+                        <ActionIcon aria-label="Abrir inscripción" variant="subtle" color="embalse" onClick={() => requestAction(c, 'openRegistration')}>
                           <IconLockOpen size={18} />
                         </ActionIcon>
                       </Tooltip>
@@ -288,12 +288,12 @@ export default function AdminCompetitionsPage() {
                     {isAdmin && c.status === 'RegistrationOpen' && (
                       <>
                         <Tooltip label="Cerrar inscripción">
-                          <ActionIcon variant="subtle" color="orange" onClick={() => requestAction(c, 'closeRegistration')}>
+                          <ActionIcon aria-label="Cerrar inscripción" variant="subtle" color="orange" onClick={() => requestAction(c, 'closeRegistration')}>
                             <IconLock size={18} />
                           </ActionIcon>
                         </Tooltip>
                         <Tooltip label="Asignar pesqueras">
-                          <ActionIcon variant="subtle" color="violet" onClick={() => requestAction(c, 'assignSpots')}>
+                          <ActionIcon aria-label="Asignar pesqueras" variant="subtle" color="violet" onClick={() => requestAction(c, 'assignSpots')}>
                             <IconListNumbers size={18} />
                           </ActionIcon>
                         </Tooltip>
@@ -303,12 +303,12 @@ export default function AdminCompetitionsPage() {
                     {isAdmin && c.status === 'Closed' && (
                       <>
                         <Tooltip label="Reabrir inscripción (≤30 días)">
-                          <ActionIcon variant="subtle" color="blue" onClick={() => requestAction(c, 'reopenRegistration')}>
+                          <ActionIcon aria-label="Reabrir inscripción (≤30 días)" variant="subtle" color="embalse" onClick={() => requestAction(c, 'reopenRegistration')}>
                             <IconLockOpenOff size={18} />
                           </ActionIcon>
                         </Tooltip>
                         <Tooltip label="Pasar a borrador de resultados">
-                          <ActionIcon variant="subtle" color="yellow" onClick={() => requestAction(c, 'moveToResultsDraft')}>
+                          <ActionIcon aria-label="Pasar a borrador de resultados" variant="subtle" color="yellow" onClick={() => requestAction(c, 'moveToResultsDraft')}>
                             <IconClipboardList size={18} />
                           </ActionIcon>
                         </Tooltip>
@@ -317,7 +317,7 @@ export default function AdminCompetitionsPage() {
 
                     {isAdmin && c.status === 'ResultsDraft' && (
                       <Tooltip label="Validar resultados">
-                        <ActionIcon variant="subtle" color="green" onClick={() => requestAction(c, 'validateResults')}>
+                        <ActionIcon aria-label="Validar resultados" variant="subtle" color="green" onClick={() => requestAction(c, 'validateResults')}>
                           <IconCircleCheck size={18} />
                         </ActionIcon>
                       </Tooltip>
@@ -325,7 +325,7 @@ export default function AdminCompetitionsPage() {
 
                     {/* Siempre visible para todos (Admin y Fisherman): ver resultados */}
                     <Tooltip label="Ver resultados / inscripciones">
-                      <ActionIcon
+                      <ActionIcon aria-label="Ver resultados / inscripciones"
                         variant="subtle"
                         color="teal"
                         onClick={() => navigate(Routes.competitionResultsFor(c.id))}

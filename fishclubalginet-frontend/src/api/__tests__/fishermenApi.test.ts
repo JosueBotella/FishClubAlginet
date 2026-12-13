@@ -22,6 +22,7 @@ const sampleProfile: FishermanProfileDto = {
   documentType: 'Dni',
   documentNumber: '12345678A',
   federationLicense: 'FED-1',
+  federationNumber: null,
   regionalLicense: null,
   street: 'C/ Mayor',
   number: '12',

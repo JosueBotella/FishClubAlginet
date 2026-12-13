@@ -23,6 +23,7 @@ export interface FishermanProfileDto {
   documentType: string;
   documentNumber: string;
   federationLicense: string | null;
+  federationNumber: string | null;
   regionalLicense: string | null;
   street: string;
   number: string;

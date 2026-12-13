@@ -31,7 +31,7 @@ vi.mock('../../../api/competitionsApi', () => ({
 
 vi.mock('../../../api', () => ({
   leaguesApi: {
-    getAllLeagues: vi.fn(),
+    getActiveLeague: vi.fn(),
   },
 }));
 
@@ -49,7 +49,7 @@ const mockedChangePassword = authApi.changePassword as ReturnType<typeof vi.fn>;
 const mockedGetMyRegistrations = getMyRegistrations as ReturnType<typeof vi.fn>;
 const mockedGetCompetitionsByLeague = getCompetitionsByLeague as ReturnType<typeof vi.fn>;
 const mockedRegisterFisherman = registerFisherman as ReturnType<typeof vi.fn>;
-const mockedGetAllLeagues = leaguesApi.getAllLeagues as ReturnType<typeof vi.fn>;
+const mockedGetActiveLeague = leaguesApi.getActiveLeague as ReturnType<typeof vi.fn>;
 
 const adminUser: AuthUser = {
   id: 'u-1',
@@ -65,6 +65,7 @@ const sampleProfile: FishermanProfileDto = {
   documentType: 'Dni',
   documentNumber: '12345678A',
   federationLicense: 'FED-001',
+  federationNumber: null,
   regionalLicense: null,
   street: 'C/ Mayor',
   number: '12',
@@ -106,8 +107,9 @@ const sampleLeagues: LeagueDto[] = [
     id: 'league-1',
     name: 'Liga Mar 2026',
     year: 2026,
-    subspecialty: 'Mar',
-    category: 'Seniors',
+    minPoints: 5,
+    competitionsCount: 2,
+    lastUpdateUtc: '2026-08-15T00:00:00Z',
     isActive: true,
     isArchived: false,
     worstResultsToDiscard: 1,
@@ -149,7 +151,7 @@ describe('ProfilePage (Member Portal)', () => {
     mockUseAuth.mockReturnValue({ user: adminUser });
     mockedGetMyProfile.mockResolvedValue(sampleProfile);
     mockedGetMyRegistrations.mockResolvedValue(sampleRegistrations);
-    mockedGetAllLeagues.mockResolvedValue(sampleLeagues);
+    mockedGetActiveLeague.mockResolvedValue(sampleLeagues[0]);
     mockedGetCompetitionsByLeague.mockResolvedValue(sampleOpenComps);
   });
 
@@ -192,6 +194,17 @@ describe('ProfilePage (Member Portal)', () => {
       expect(screen.getByText(/Pesquera #5/i)).toBeInTheDocument();
       expect(screen.getByText(/2400 g/i)).toBeInTheDocument();
     });
+  });
+
+  it('no ofrece una segunda inscripción al socio ya inscrito', async () => {
+    const user = userEvent.setup();
+    mockedGetMyRegistrations.mockResolvedValue([
+      { ...sampleRegistrations[0], competitionId: sampleOpenComps[0].id },
+    ]);
+    renderProfilePage();
+    await user.click(await screen.findByRole('tab', { name: /Inscripciones Abiertas/i }));
+    expect(await screen.findByRole('button', { name: /Ya estás inscrito/i })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /Inscribirme ahora/i })).not.toBeInTheDocument();
   });
 
   it('permite cambiar a la pestaña Inscripciones Abiertas y registrarse', async () => {

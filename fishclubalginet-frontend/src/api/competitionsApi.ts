@@ -2,6 +2,7 @@ import { apiClient } from './apiClient';
 import { Endpoints } from '../constants';
 import type {
   CompetitionDto,
+  MyCompetitionRegistrationDto,
   CompetitionResultDto,
   CreateCompetitionRequest,
   RegisterFishermanRequest,

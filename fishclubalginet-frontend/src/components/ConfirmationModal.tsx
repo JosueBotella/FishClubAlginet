@@ -18,11 +18,13 @@ export default function ConfirmationModal({
   description,
   confirmLabel = 'Confirmar',
   cancelLabel = 'Cancelar',
-  confirmColor = 'blue',
+  confirmColor = 'embalse',
   isLoading = false,
   onConfirm,
   onCancel,
 }: ConfirmationModalProps) {
+  const useEmbalseCta = confirmColor === 'embalse' || confirmColor === 'blue';
+
   return (
     <Modal
       opened={opened}
@@ -35,11 +37,22 @@ export default function ConfirmationModal({
         <Text size="sm" c="dimmed">
           {description}
         </Text>
-        <Group justify="flex-end" gap="sm">
-          <Button variant="default" onClick={onCancel} disabled={isLoading}>
+        <Group justify="flex-end" gap="sm" wrap="wrap">
+          <Button
+            type="button"
+            className="embalse-secondary-btn"
+            onClick={onCancel}
+            disabled={isLoading}
+          >
             {cancelLabel}
           </Button>
-          <Button color={confirmColor} onClick={onConfirm} loading={isLoading}>
+          <Button
+            type="button"
+            className={useEmbalseCta ? 'embalse-cta' : undefined}
+            color={useEmbalseCta ? undefined : confirmColor}
+            onClick={onConfirm}
+            loading={isLoading}
+          >
             {confirmLabel}
           </Button>
         </Group>

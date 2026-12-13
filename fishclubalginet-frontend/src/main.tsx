@@ -5,9 +5,11 @@ import { Notifications } from '@mantine/notifications';
 import { theme } from './theme/theme';
 import App from './App';
 
-// CSS de Mantine (obligatorio)
+// CSS de Mantine (obligatorio) y estilos globales Embalse
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
+import './theme/embalse.css';
+import './theme/interiores.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
