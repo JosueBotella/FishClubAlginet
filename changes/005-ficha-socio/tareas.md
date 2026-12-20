@@ -1,0 +1,3 @@
+- [ ] Inventariar campos editables y probar primero permisos propios, ajenos y administrativos.
+- [ ] Implementar edición y persistencia de la foto.
+- [ ] Probar los casos en escritorio, Safari iOS y Chrome Android.
