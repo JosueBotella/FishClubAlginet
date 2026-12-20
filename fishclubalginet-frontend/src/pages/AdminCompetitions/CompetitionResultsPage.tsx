@@ -1,3 +1,4 @@
+import { IconDeviceFloppy } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -351,19 +352,23 @@ export default function CompetitionResultsPage() {
 
       {/* Biggest catch minimum weight config */}
       {isAdmin && competition && (
-        <Group mb="md" align="flex-end" gap="xs">
-          <Text size="sm" c="dimmed" fw={500}>Mínimo pieza mayor (g):</Text>
+        <Group className="club-weight-form" mb="md" align="flex-end" gap="xs">
+          <Text component="label" htmlFor="minimum-catch" size="sm" fw={500} w="100%">
+            Mínimo pieza mayor (g):
+          </Text>
           <NumberInput
-            size="xs"
+            id="minimum-catch"
+            size="sm"
             placeholder="Sin mínimo"
             min={1}
             value={biggestCatchMinWeight ?? ''}
             onChange={(v) => setBiggestCatchMinWeight(typeof v === 'number' ? v : null)}
-            style={{ width: 130 }}
+            style={{ width: 132, maxWidth: '100%' }}
           />
           <Button
             size="xs"
             variant="light"
+            leftSection={<IconDeviceFloppy size={17} aria-hidden="true" />}
             loading={savingConfig}
             onClick={handleSaveBiggestCatchConfig}
           >
@@ -530,7 +535,7 @@ export default function CompetitionResultsPage() {
               />
               <Group justify="flex-end">
                 <Button variant="default" onClick={() => setEditState(null)}>Cancelar</Button>
-                <Button loading={saving} onClick={handleSave}>Guardar</Button>
+                <Button leftSection={<IconDeviceFloppy size={17} aria-hidden="true" />} loading={saving} onClick={handleSave}>Guardar</Button>
               </Group>
             </Stack>
           )}

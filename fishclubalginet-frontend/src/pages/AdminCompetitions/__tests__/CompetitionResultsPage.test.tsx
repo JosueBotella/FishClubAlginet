@@ -106,7 +106,7 @@ describe('CompetitionResultsPage', () => {
 
     expect(screen.getByText('#10')).toBeInTheDocument();
     expect(screen.getByText('#12')).toBeInTheDocument();
-    expect(screen.getByText('Mínimo pieza mayor (g):')).toBeInTheDocument();
+    expect(screen.getByLabelText('Mínimo pieza mayor (g):')).toBeInTheDocument();
     expect(screen.getByText('Acciones')).toBeInTheDocument();
   });
 

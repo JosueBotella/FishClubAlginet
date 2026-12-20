@@ -1,3 +1,4 @@
+import { IconDeviceFloppy } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Container,
@@ -415,6 +416,7 @@ export default function AdminFishermenPage() {
               <Button
                 loading={saving}
                 disabled={!editState.firstName.trim() || !editState.lastName.trim()}
+                leftSection={<IconDeviceFloppy size={17} aria-hidden="true" />}
                 onClick={handleSave}
               >
                 Guardar
