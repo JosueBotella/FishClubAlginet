@@ -1,3 +1,5 @@
+import { MemberPhoto } from '../../components/MemberPhoto';
+import { IconDeviceFloppy } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -24,7 +26,6 @@ import {
 } from '@mantine/core';
 import {
   IconChevronLeft,
-  IconFish,
   IconMedal,
   IconUserPlus,
   IconSearch,
@@ -351,19 +352,23 @@ export default function CompetitionResultsPage() {
 
       {/* Biggest catch minimum weight config */}
       {isAdmin && competition && (
-        <Group mb="md" align="flex-end" gap="xs">
-          <Text size="sm" c="dimmed" fw={500}>Mínimo pieza mayor (g):</Text>
+        <Group className="club-weight-form" mb="md" align="flex-end" gap="xs">
+          <Text component="label" htmlFor="minimum-catch" size="sm" fw={500} w="100%">
+            Mínimo pieza mayor (g):
+          </Text>
           <NumberInput
-            size="xs"
+            id="minimum-catch"
+            size="sm"
             placeholder="Sin mínimo"
             min={1}
             value={biggestCatchMinWeight ?? ''}
             onChange={(v) => setBiggestCatchMinWeight(typeof v === 'number' ? v : null)}
-            style={{ width: 130 }}
+            style={{ width: 132, maxWidth: '100%' }}
           />
           <Button
             size="xs"
             variant="light"
+            leftSection={<IconDeviceFloppy size={17} aria-hidden="true" />}
             loading={savingConfig}
             onClick={handleSaveBiggestCatchConfig}
           >
@@ -401,7 +406,7 @@ export default function CompetitionResultsPage() {
                 <Table.Th>Mayor (g)</Table.Th>
                 <Table.Th>Puntos</Table.Th>
                 <Table.Th>Validado</Table.Th>
-                {isAdmin && <Table.Th style={{ width: 80 }}>Acciones</Table.Th>}
+                {isAdmin && <Table.Th style={{ width: 136, minWidth: 136, whiteSpace: "nowrap", textAlign: "center" }}>Acciones</Table.Th>}
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -409,10 +414,7 @@ export default function CompetitionResultsPage() {
                 <Table.Tr key={r.id}>
                   <Table.Td>{rankBadge(r.ranking)}</Table.Td>
                   <Table.Td>
-                    <Group gap={4}>
-                      <IconFish size={14} />
-                      <Text size="sm">#{r.fishermanId}</Text>
-                    </Group>
+                    <MemberPhoto id={r.fishermanId}/>
                   </Table.Td>
                   <Table.Td><Text size="sm">{r.assignedSpotNumber ?? '—'}</Text></Table.Td>
                   <Table.Td>
@@ -430,7 +432,7 @@ export default function CompetitionResultsPage() {
                   </Table.Td>
                   {isAdmin && (
                     <Table.Td>
-                      <Group gap={4}>
+                      <Group gap={4} wrap="nowrap" justify="center">
                         <Tooltip label={editTooltip}>
                           <ActionIcon
                             variant="subtle"
@@ -530,7 +532,7 @@ export default function CompetitionResultsPage() {
               />
               <Group justify="flex-end">
                 <Button variant="default" onClick={() => setEditState(null)}>Cancelar</Button>
-                <Button loading={saving} onClick={handleSave}>Guardar</Button>
+                <Button leftSection={<IconDeviceFloppy size={17} aria-hidden="true" />} loading={saving} onClick={handleSave}>Guardar</Button>
               </Group>
             </Stack>
           )}
@@ -627,7 +629,7 @@ export default function CompetitionResultsPage() {
                         </Table.Td>
                         <Table.Td>
                           <Text size="sm" fw={500}>
-                            {f.firstName} {f.lastName}
+                            <MemberPhoto id={f.id} name={`${f.firstName} ${f.lastName}`}/>
                             {enrolled && (
                               <Badge size="xs" color="green" variant="light" ml={6}>Ya inscrito</Badge>
                             )}

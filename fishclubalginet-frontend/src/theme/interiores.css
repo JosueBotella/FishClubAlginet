@@ -216,3 +216,16 @@
 @container interior (min-width: 39rem) {
   .club-field-wide { grid-column: span 2; }
 }
+
+/* Mantener superficies táctiles amplias en móviles y equipos híbridos. */
+@media (min-width: 48em) and (pointer: fine) and (not (any-pointer: coarse)) {
+  :is(.club-page form, .club-weight-form, .mantine-Modal-content) :is(.mantine-Input-input:not(textarea), .mantine-Button-root) {
+    min-height: 40px !important;
+    padding-block: 6px;
+  }
+  :is(.club-page form, .club-weight-form, .mantine-Modal-content) .mantine-Input-input:not(textarea) {
+    height: 40px;
+  }
+}
+.club-weight-form { row-gap: 5px; }
+.club-weight-form .mantine-Button-root { padding-inline: 12px; }

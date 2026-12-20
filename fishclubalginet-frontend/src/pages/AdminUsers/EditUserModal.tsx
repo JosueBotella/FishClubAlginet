@@ -1,3 +1,4 @@
+import { IconDeviceFloppy } from '@tabler/icons-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Modal,
@@ -154,6 +155,7 @@ export default function EditUserModal({
               Cancelar
             </Button>
             <Button
+              leftSection={<IconDeviceFloppy size={17} aria-hidden="true" />}
               onClick={handleSave}
               loading={saving}
               disabled={saving || !hasChanges || !hasAtLeastOneRole}
