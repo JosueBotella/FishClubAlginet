@@ -1,3 +1,4 @@
 - [ ] Inventariar campos editables y probar primero permisos propios, ajenos y administrativos.
 - [ ] Implementar edición y persistencia de la foto.
 - [ ] Probar los casos en escritorio, Safari iOS y Chrome Android.
+- [ ] Inventariar las tablas que identifican socios y probar foto, iniciales y actualización en cada vista autorizada, tanto en escritorio como en móvil.
