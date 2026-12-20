@@ -4,7 +4,7 @@ import type { LoginRequest, LoginResponse, ChangePasswordRequest } from '../type
 
 export const authApi = {
   login: (data: LoginRequest | { email?: string; userName?: string; password: string }) => {
-    const userIdentifier = ('userName' in data && data.userName) ? data.userName : (data.email ?? '');
+    const userIdentifier = data.userName || ('email' in data ? data.email ?? '' : '');
     return apiClient.post<LoginResponse>(Endpoints.Account.Login, {
       userName: userIdentifier,
       email: userIdentifier,

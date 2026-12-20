@@ -1,0 +1,218 @@
+/* El espacio disponible depende también de la barra lateral y del zoom. */
+.club-page {
+  container: interior / inline-size;
+  padding-inline: clamp(0px, 1vw, 16px);
+  color: #0c3636;
+  overflow-wrap: anywhere;
+}
+
+.club-heading {
+  background: linear-gradient(95deg, #082f32 5%, #0b4445 44%, #0b4445b5 76%, #0b444573),
+    url('../assets/embalse-hero.svg') right center / auto 175% no-repeat, #0b4445;
+  color: white;
+  min-height: 132px;
+  padding: clamp(18px, 3cqi, 32px);
+  border-radius: 24px;
+}
+
+.club-heading h1 {
+  font-size: clamp(1.6rem, 3.8cqi, 2.45rem);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.club-heading h1 svg { color: #92e0bb; }
+.club-heading :is(.mantine-Text-root, .mantine-Switch-label) { color: #fffefa; }
+.club-heading .mantine-ActionIcon-root {
+  background: #ffffff21;
+  color: white;
+}
+.club-heading .mantine-Switch-root {
+  background: #082f32eb;
+  border-radius: 14px;
+  padding-inline: 14px;
+}
+.club-heading .mantine-Switch-body { align-items: center; min-height: 48px; }
+.club-heading .mantine-Switch-label { font-weight: 650; cursor: pointer; }
+.club-heading .mantine-Switch-track[data-checked] { background: #ffbf62; }
+
+.club-filter {
+  background: #fffefa;
+  padding: 14px;
+  border: 1px solid #dfe4d8;
+  border-radius: 18px;
+  gap: 10px;
+}
+.club-filter .mantine-TextInput-root { min-width: min(100%, 16rem); }
+.club-filter input::placeholder { color: #536f68; }
+
+:is(.club-page,.mantine-Modal-content) .mantine-Button-root {
+  min-height: 48px;
+  height: auto;
+  max-width: 100%;
+  padding-block: 10px;
+  font-size: 1rem;
+}
+:is(.club-page,.mantine-Modal-content) .mantine-Button-label {
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.club-heading .mantine-Button-root,
+.mantine-Modal-content .mantine-Button-root:not([data-variant]):not([data-disabled]) {
+  background: #ffbf62;
+  color: #152f2d;
+}
+.club-heading .mantine-Button-root:hover { background: #f2af4a; }
+.club-heading .mantine-Button-root[data-variant="light"],
+.club-filter .mantine-Button-root { background: #dce7dc; color: #143b3a; }
+.club-heading .mantine-Button-root[data-variant="light"]:hover,
+.club-filter .mantine-Button-root:hover { background: #cddccd; }
+
+.club-page .mantine-Tabs-list {
+  border-radius: 16px;
+  background: #e1eade;
+  padding: 5px;
+  gap: 4px;
+}
+.club-page .mantine-Tabs-list::before { border: 0; }
+.club-page .mantine-Tabs-tab {
+  color: #143b3a;
+  border: 0;
+  border-radius: 12px;
+  flex: 1 1 auto;
+  font-size: 1rem;
+  white-space: normal;
+}
+.club-page .mantine-Tabs-tab[data-active] { background: #126054; color: white; }
+.club-page .mantine-Tabs-tabLabel { white-space: normal; }
+.club-page .mantine-Paper-root { border-radius: 20px; }
+.club-page .mantine-Group-root > * { min-width: 0; max-width: 100%; }
+.club-page .mantine-Group-root > :is(.mantine-ActionIcon-root, .mantine-ThemeIcon-root) { flex-shrink: 0; }
+.club-page .mantine-ActionIcon-root { width: 48px; height: 48px; }
+.club-page .mantine-Badge-root { max-width: 100%; }
+
+.club-matrix {
+  max-width: 100%;
+  overflow: auto;
+  margin-top: 16px;
+  border: 1px solid #c8d8ce;
+  border-radius: 18px;
+}
+.club-matrix table { min-width: 900px; }
+.club-matrix :is(thead,tbody) tr > :nth-child(2) {
+  position: sticky;
+  left: 0;
+  background: #edf5ef;
+  color: #0c3636;
+  z-index: 1;
+  box-shadow: 1px 0 #bac7bd;
+  max-width: 10rem;
+}
+.club-records, .club-matrix table {
+  background: #fffefa;
+  border-color: #dfe4d8;
+  font-variant-numeric: tabular-nums;
+  --table-striped-color: #f5f8f2;
+  --table-highlight-on-hover-color: #edf5ef;
+  --table-border-color: #dce5de;
+}
+.club-records { border-collapse: separate; border-spacing: 0; border-radius: 18px; }
+:is(.club-records,.club-matrix) th {
+  color: #103f3b;
+  background: #dce7dc;
+  padding-block: 15px;
+  font-weight: 700;
+}
+.club-records th:first-child { border-top-left-radius: 17px; }
+.club-records th:last-child { border-top-right-radius: 17px; }
+.club-records td { padding-block: 14px; }
+.club-records td:first-child .mantine-Text-root { font-weight: 650; }
+.club-records [data-label="Acciones"] { min-width: 120px; }
+.club-page .mantine-Pagination-root .mantine-Group-root,
+.mantine-Modal-content .mantine-Pagination-root .mantine-Group-root {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.mantine-Pagination-root .mantine-Pagination-control { min-width: 48px; height: 48px; }
+
+.mantine-Modal-content {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.mantine-Modal-content .mantine-Modal-header { background: #082f32; color: white; }
+.mantine-Modal-content .mantine-Modal-title { font-weight: 700; font-size: 1.2rem; }
+.mantine-Modal-content .mantine-Modal-close { color: white; width: 48px; height: 48px; }
+.mantine-Modal-content .mantine-Modal-close:hover { background: #126054; }
+.mantine-Modal-content .mantine-Modal-body { padding-top: 20px; }
+.mantine-Modal-content .mantine-Group-root > * { min-width: 0; max-width: 100%; }
+.club-picker { table-layout: fixed; }
+.club-picker :is(td,th) { overflow-wrap: anywhere; padding-inline: 5px; }
+
+@container interior (max-width: 58rem) {
+  .club-records, .club-records tbody { display: block; border: 0; background: transparent; }
+  /* Las cabeceras siguen disponibles para tecnologías de asistencia. */
+  .club-records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .club-records tbody tr {
+    display: block;
+    padding: 6px 16px;
+    margin-bottom: 16px;
+    border-radius: 20px;
+    background: #fffefa;
+    border: 1px solid #dfe4d8;
+  }
+  .club-records td {
+    display: grid;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px solid #dce5de;
+    padding: 10px 0;
+  }
+  .club-records td::before {
+    content: attr(data-label);
+    color: #466762;
+    font-weight: 600;
+    font-size: .9rem;
+  }
+  .club-records td:last-child { border: 0; }
+  .club-records [data-label="Acciones"] { display: flex; flex-wrap: wrap; justify-content: space-between; }
+  .club-records [data-label="Acciones"] .mantine-Group-root { flex-wrap: wrap; }
+  .club-records [data-label="Nombre"], .club-records [data-label="Email"] {
+    display: block;
+    color: #126054;
+    padding-block: 15px;
+  }
+  .club-records :is([data-label="Nombre"], [data-label="Email"])::before { content: none; }
+  .club-records td:first-child .mantine-Text-root { font-size: 1.1rem; }
+}
+
+@container interior (max-width: 38rem) {
+  .club-heading {
+    background: linear-gradient(90deg, #082f32f5, #0b4445bc), url('../assets/embalse-hero.svg') center / cover;
+    gap: 12px;
+  }
+  .club-heading .mantine-Button-root,
+  .club-heading > .mantine-Group-root,
+  .club-page .mantine-Tabs-tab { flex: 1 1 100%; }
+  .club-filter .mantine-TextInput-root { min-width: 100%; }
+  .club-filter .mantine-Button-root { flex-grow: 1; }
+  .club-page .mantine-SimpleGrid-root { grid-template-columns: minmax(0, 1fr); }
+  .club-page .mantine-Tabs-tab { justify-content: start; text-align: left; }
+  .club-page .mantine-Tabs-tabSection[data-position="right"] { margin-left: auto; }
+}
+@media (max-width: 38em) {
+  .mantine-Modal-root { --modal-x-offset: 8px; --modal-y-offset: 12px; }
+  .mantine-Modal-content .club-fields > * { flex: 1 1 100%; max-width: 100%; }
+  .mantine-Modal-content .club-filter { padding: 0; border: 0; }
+  .mantine-Modal-content .club-filter > * { flex: 1 1 100%; }
+  .mantine-Modal-content .mantine-Group-root[style*="flex-end"] > button { flex: 1 1 100%; }
+}
+@container interior (min-width: 39rem) {
+  .club-field-wide { grid-column: span 2; }
+}

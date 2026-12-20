@@ -22,7 +22,6 @@ import {
   IconSearch,
   IconTrash,
   IconRefresh,
-  IconHistory,
   IconPencil,
   IconArrowBackUp,
 } from '@tabler/icons-react';
@@ -223,7 +222,7 @@ export default function AdminFishermenPage() {
 
     return (
       <>
-        <Table striped highlightOnHover withTableBorder>
+        <Table className="club-records" striped highlightOnHover withTableBorder>
           <Table.Thead>
             <Table.Tr>
               <Table.Th>Nombre</Table.Th>
@@ -232,18 +231,18 @@ export default function AdminFishermenPage() {
               <Table.Th>Fecha nac.</Table.Th>
               <Table.Th>Ciudad</Table.Th>
               {showDeleted && <Table.Th>Estado</Table.Th>}
-              <Table.Th style={{ width: 90 }}>Acciones</Table.Th>
+              <Table.Th style={{ width: 120 }}>Acciones</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {fishermen.map((f) => (
               <Table.Tr key={f.id}>
-                <Table.Td>
+                <Table.Td data-label="Nombre">
                   <Text size="sm" fw={500}>
                     {f.lastName}, {f.firstName}
                   </Text>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td data-label="Documento">
                   <Group gap={4}>
                     <Badge size="xs" variant="light" color="gray">
                       {DocumentTypeLabels[f.documentType] || f.documentType}
@@ -251,26 +250,26 @@ export default function AdminFishermenPage() {
                     <Text size="sm">{f.documentNumber}</Text>
                   </Group>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td data-label="Licencia Fed.">
                   <Text size="sm">{f.federationLicense || '—'}</Text>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td data-label="Fecha nac.">
                   <Text size="sm">{formatDate(f.dateOfBirth)}</Text>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td data-label="Ciudad">
                   <Text size="sm">{f.addressCity}</Text>
                 </Table.Td>
                 {showDeleted && (
-                  <Table.Td>
+                  <Table.Td data-label="Estado">
                     <Badge size="sm" color="red" variant="light">
                       Eliminado
                     </Badge>
                   </Table.Td>
                 )}
-                <Table.Td>
+                <Table.Td data-label="Acciones">
                   {f.isDeleted ? (
-                    <Tooltip label="Restaurar pescador">
-                      <ActionIcon
+                    <Tooltip label="Restaurar socio">
+                      <ActionIcon aria-label="Restaurar socio"
                         variant="subtle"
                         color="green"
                         onClick={() => setRestoreTarget(f)}
@@ -280,17 +279,17 @@ export default function AdminFishermenPage() {
                     </Tooltip>
                   ) : (
                     <Group gap={4}>
-                      <Tooltip label="Editar pescador">
-                        <ActionIcon
+                      <Tooltip label="Editar socio">
+                        <ActionIcon aria-label="Editar socio"
                           variant="subtle"
-                          color="blue"
+                          color="embalse"
                           onClick={() => setEditState(buildEditState(f))}
                         >
                           <IconPencil size={16} />
                         </ActionIcon>
                       </Tooltip>
-                      <Tooltip label="Eliminar pescador">
-                        <ActionIcon
+                      <Tooltip label="Dar de baja al socio">
+                        <ActionIcon aria-label="Dar de baja al socio"
                           variant="subtle"
                           color="red"
                           onClick={() => setDeleteTarget(f)}
@@ -309,9 +308,6 @@ export default function AdminFishermenPage() {
         {totalPages > 1 && (
           <Group justify="center" mt="md">
             <Pagination total={totalPages} value={page} onChange={setPage} size="sm" />
-            <Text size="xs" c="dimmed">
-              {totalCount} pescador{totalCount !== 1 ? 'es' : ''} en total
-            </Text>
           </Group>
         )}
       </>
@@ -319,28 +315,23 @@ export default function AdminFishermenPage() {
   };
 
   return (
-    <Container size="lg" py="md">
-      <Group justify="space-between" mb="md">
-        <Title order={3}>
-          {showDeleted ? (
-            <Group gap={6} component="span">
-              <IconHistory size={20} />
-              Histórico de pescadores eliminados
-            </Group>
-          ) : (
-            'Gestión de pescadores'
-          )}
+    <Container className="club-page" size="xl" py="md">
+      <Group className="club-heading" justify="space-between" mb="md">
+        <Title order={1}>
+          Socios del club
         </Title>
         <Switch
-          label={showDeleted ? 'Ver activos' : 'Ver eliminados'}
+          size="md"
+          label="Mostrar bajas"
           checked={showDeleted}
           onChange={(e) => { setShowDeleted(e.currentTarget.checked); setPage(1); }}
         />
       </Group>
 
-      <Group mb="md">
+      <Group className="club-filter" mb="md">
         <TextInput
-          placeholder="Buscar por nombre, documento, licencia..."
+          aria-label="Nombre, documento o licencia"
+          placeholder="Buscar socio…"
           leftSection={<IconSearch size={16} />}
           value={searchInput}
           onChange={(e) => setSearchInput(e.currentTarget.value)}
@@ -359,6 +350,12 @@ export default function AdminFishermenPage() {
 
       {error && <Alert color="red" mb="md">{error}</Alert>}
 
+      {!loading && !error && (
+        <Text role="status" fw={650} mb="sm">
+          {totalCount} {totalCount === 1 ? 'socio' : 'socios'} de {showDeleted ? 'baja' : 'alta'}
+          {search && ' · Búsqueda filtrada'}
+        </Text>
+      )}
       {renderMainContent()}
 
       {/* ── Modal editar ── */}
@@ -371,7 +368,7 @@ export default function AdminFishermenPage() {
       >
         {editState && (
           <Stack gap="sm">
-            <Group grow>
+            <Group grow className="club-fields">
               <TextInput
                 label="Nombre"
                 required
@@ -396,7 +393,7 @@ export default function AdminFishermenPage() {
               value={editState.addressStreet}
               onChange={set('addressStreet')}
             />
-            <Group grow>
+            <Group grow className="club-fields">
               <TextInput
                 label="Ciudad"
                 value={editState.addressCity}

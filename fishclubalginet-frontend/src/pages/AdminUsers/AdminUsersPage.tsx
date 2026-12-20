@@ -118,9 +118,9 @@ export default function AdminUsersPage() {
   const isSelf = (u: UserDto) => u.id === currentUser?.id;
 
   return (
-    <Container size="lg" py="md">
-      <Group justify="space-between" mb="md">
-        <Title order={3}>Gestion de usuarios</Title>
+    <Container className="club-page" size="xl" py="md">
+      <Group className="club-heading" justify="space-between" mb="md">
+        <Title order={1}>Gestión de usuarios</Title>
         <Button
           leftSection={<IconPlus size={18} />}
           onClick={() => setCreateModalOpen(true)}
@@ -130,8 +130,9 @@ export default function AdminUsersPage() {
       </Group>
 
       {/* Barra de busqueda */}
-      <Group mb="md">
+      <Group className="club-filter" mb="md">
         <TextInput
+          aria-label="Buscar por email..."
           placeholder="Buscar por email..."
           leftSection={<IconSearch size={16} />}
           value={searchInput}
@@ -171,7 +172,7 @@ export default function AdminUsersPage() {
         </Text>
       ) : (
         <>
-          <Table striped highlightOnHover withTableBorder>
+          <Table className="club-records" striped highlightOnHover withTableBorder>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>Email</Table.Th>
@@ -183,31 +184,31 @@ export default function AdminUsersPage() {
             <Table.Tbody>
               {users.map((u) => (
                 <Table.Tr key={u.id}>
-                  <Table.Td>
+                  <Table.Td data-label="Email">
                     <Text size="sm">
                       {u.email}
                       {isSelf(u) && (
                         <Text span c="dimmed" size="xs" ml="xs">
-                          (tu)
+                          (tú)
                         </Text>
                       )}
                     </Text>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label="Roles">
                     <Group gap={4}>
                       {u.roles.map((role) => (
                         <Badge
                           key={role}
                           size="sm"
                           variant="light"
-                          color={role === 'Admin' ? 'blue' : 'teal'}
+                          color={role === 'Admin' ? 'embalse' : 'teal'}
                         >
                           {role}
                         </Badge>
                       ))}
                     </Group>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label="Estado">
                     <Badge
                       size="sm"
                       color={u.isLockedOut ? 'red' : 'green'}
@@ -216,7 +217,7 @@ export default function AdminUsersPage() {
                       {u.isLockedOut ? 'Bloqueado' : 'Activo'}
                     </Badge>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label="Acciones">
                     <Group gap={4}>
                       <Tooltip
                         label={
@@ -227,7 +228,8 @@ export default function AdminUsersPage() {
                       >
                         <ActionIcon
                           variant="subtle"
-                          color="blue"
+                          color="embalse"
+                          aria-label="Editar roles"
                           onClick={() => setEditTarget(u)}
                           disabled={isSelf(u)}
                         >
@@ -245,6 +247,7 @@ export default function AdminUsersPage() {
                       >
                         <ActionIcon
                           variant="subtle"
+                          aria-label={u.isLockedOut ? 'Desbloquear' : 'Bloquear'}
                           color={u.isLockedOut ? 'green' : 'red'}
                           onClick={() => handleToggleBlock(u)}
                           disabled={isSelf(u)}
