@@ -21,4 +21,5 @@ global using Microsoft.Extensions.Logging;
 global using FishClubAlginet.Contracts.Dtos.Requests.Competition;
 global using FishClubAlginet.Contracts.Dtos.Responses.Competition;
 global using FishClubAlginet.Application.Features.Events.Commands.Competitions;
+global using System.Security.Claims;
 
