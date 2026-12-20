@@ -1,3 +1,4 @@
+import { MemberPhoto } from '../../components/MemberPhoto';
 import { IconDeviceFloppy } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -25,7 +26,6 @@ import {
 } from '@mantine/core';
 import {
   IconChevronLeft,
-  IconFish,
   IconMedal,
   IconUserPlus,
   IconSearch,
@@ -414,10 +414,7 @@ export default function CompetitionResultsPage() {
                 <Table.Tr key={r.id}>
                   <Table.Td>{rankBadge(r.ranking)}</Table.Td>
                   <Table.Td>
-                    <Group gap={4}>
-                      <IconFish size={14} />
-                      <Text size="sm">#{r.fishermanId}</Text>
-                    </Group>
+                    <MemberPhoto id={r.fishermanId}/>
                   </Table.Td>
                   <Table.Td><Text size="sm">{r.assignedSpotNumber ?? '—'}</Text></Table.Td>
                   <Table.Td>
@@ -632,7 +629,7 @@ export default function CompetitionResultsPage() {
                         </Table.Td>
                         <Table.Td>
                           <Text size="sm" fw={500}>
-                            {f.firstName} {f.lastName}
+                            <MemberPhoto id={f.id} name={`${f.firstName} ${f.lastName}`}/>
                             {enrolled && (
                               <Badge size="xs" color="green" variant="light" ml={6}>Ya inscrito</Badge>
                             )}

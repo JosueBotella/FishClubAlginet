@@ -1,3 +1,4 @@
+import { MemberPhoto, PhotoEditor } from '../../components/MemberPhoto';
 import { IconDeviceFloppy } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -240,7 +241,7 @@ export default function AdminFishermenPage() {
               <Table.Tr key={f.id}>
                 <Table.Td data-label="Nombre">
                   <Text size="sm" fw={500}>
-                    {f.lastName}, {f.firstName}
+                    <MemberPhoto id={f.id} name={`${f.lastName}, ${f.firstName}`}/>
                   </Text>
                 </Table.Td>
                 <Table.Td data-label="Documento">
@@ -369,6 +370,7 @@ export default function AdminFishermenPage() {
       >
         {editState && (
           <Stack gap="sm">
+            <PhotoEditor id={editState.id} name={`${editState.firstName} ${editState.lastName}`}/>
             <Group grow className="club-fields">
               <TextInput
                 label="Nombre"

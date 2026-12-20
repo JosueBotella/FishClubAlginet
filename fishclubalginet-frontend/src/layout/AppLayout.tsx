@@ -1,3 +1,4 @@
+import { MemberPhoto } from '../components/MemberPhoto';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -9,7 +10,6 @@ import {
   UnstyledButton,
   Divider,
   Box,
-  Avatar,
   Badge,
   Stack,
 } from '@mantine/core';
@@ -174,20 +174,7 @@ export default function AppLayout() {
           </Group>
 
           <Group gap="xs" wrap="nowrap">
-            <Avatar
-              radius="xl"
-              size="md"
-              visibleFrom="sm"
-              styles={{
-                placeholder: {
-                  backgroundColor: EMBALSE_COLORS.selectedBg,
-                  color: '#FFFFFF',
-                  fontWeight: 700,
-                },
-              }}
-            >
-              {user?.email?.charAt(0).toUpperCase()}
-            </Avatar>
+            <Box visibleFrom="sm"><MemberPhoto id="me" name={user?.email} onlyPhoto/></Box>
             <Box visibleFrom="md">
               <Text size="sm" fw={600} c="white" lh={1.2}>
                 {user?.email}

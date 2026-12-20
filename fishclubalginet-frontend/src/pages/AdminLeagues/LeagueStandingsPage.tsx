@@ -1,3 +1,4 @@
+import { MemberPhoto } from '../../components/MemberPhoto';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -140,7 +141,7 @@ function StandingsMatrixTable({
               <Table.Td style={{ textAlign: 'center' }}>{podiumBadge(idx + 1)}</Table.Td>
               <Table.Td>
                 <Text size="sm" fw={500}>
-                  {r.fullName}
+                  <MemberPhoto id={r.fishermanId} name={r.fullName}/>
                 </Text>
               </Table.Td>
               <Table.Td style={{ textAlign: 'center' }}>
@@ -348,7 +349,7 @@ function SeasonBiggestCatchView({ biggestCatch }: SeasonBiggestCatchViewProps) {
               Trofeo Pieza Mayor
             </Text>
             <Title order={2} c="white">
-              {biggestCatch.fishermanName}
+              <MemberPhoto id={biggestCatch.fishermanId} name={biggestCatch.fishermanName}/>
             </Title>
           </Stack>
 

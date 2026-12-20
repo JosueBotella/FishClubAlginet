@@ -1,3 +1,4 @@
+import { MemberPhoto } from '../../components/MemberPhoto';
 import { Link } from 'react-router-dom';
 import {
   Alert,
@@ -99,7 +100,7 @@ export default function HomeSecondaryPanels({
             {standingsRows.slice(0, 5).map((row, index) => (
               <li key={row.fishermanId} className="embalse-rank-item">
                 <em className="embalse-rank-chip">{index + 1}</em>
-                <span className="embalse-rank-name">{row.fullName}</span>
+                <span className="embalse-rank-name"><MemberPhoto id={row.fishermanId} name={row.fullName}/></span>
                 <b className="embalse-rank-value">
                   {rankingMode === 'points'
                     ? formatPoints(row.pointsAfterDiscard)
@@ -240,7 +241,7 @@ export default function HomeSecondaryPanels({
           ) : (
             <Stack gap={4}>
               <Text fw={700} fz="lg">
-                {biggestCatch.fishermanName}
+                <MemberPhoto id={biggestCatch.fishermanId} name={biggestCatch.fishermanName}/>
               </Text>
               <Text
                 fw={800}
