@@ -58,6 +58,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
+      Email__Provider: "${EMAIL_PROVIDER:-Disabled}"
+      Email__Brevo__Endpoint: "${BREVO_ENDPOINT:-https://api.brevo.com/v3/smtp/email}"
+      Email__Brevo__Sender: "${BREVO_SENDER:-}"
+      Email__Brevo__TemplateId: "${BREVO_TEMPLATE_ID:-}"
+      Email__Brevo__ApiKey: "${BREVO_API_KEY:-}"
       # .NET interpreta el doble guión bajo como separador de secciones de configuración
       ConnectionStrings__LocalConnectionString: "Server=db,1433;Database=FishClubAlginetDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False;"
       JwtSettings__SecretKey: ${JWT_SECRET_KEY}

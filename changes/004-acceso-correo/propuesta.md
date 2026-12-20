@@ -4,6 +4,6 @@ Josué confirmó el 12 de diciembre de 2026 que el administrador gestiona el alt
 
 El socio introduce su correo y recibe un mensaje con el botón «Entrar al club». Puede acceder sin memorizar una contraseña ni copiar un código. La solicitud de enlace nunca crea una cuenta.
 
-El acceso administrativo queda fuera de este mecanismo, incluso para cuentas con ambos roles. La elección del proveedor, el remitente y la retirada del acceso anterior con contraseña para socios quedan pendientes. No se presupone que los envíos sean gratuitos.
+El acceso administrativo queda fuera de este mecanismo, incluso para cuentas con ambos roles. Brevo será el primer proveedor intercambiable. El remitente y la retirada del acceso anterior con contraseña para socios quedan pendientes. No se presupone que los envíos sean gratuitos.
 
 [Requisitos](deltas.md) · [Plan](plan.md) · [Pruebas](tareas.md)
