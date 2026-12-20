@@ -406,7 +406,7 @@ export default function CompetitionResultsPage() {
                 <Table.Th>Mayor (g)</Table.Th>
                 <Table.Th>Puntos</Table.Th>
                 <Table.Th>Validado</Table.Th>
-                {isAdmin && <Table.Th style={{ width: 80 }}>Acciones</Table.Th>}
+                {isAdmin && <Table.Th style={{ width: 136, minWidth: 136, whiteSpace: "nowrap", textAlign: "center" }}>Acciones</Table.Th>}
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -435,7 +435,7 @@ export default function CompetitionResultsPage() {
                   </Table.Td>
                   {isAdmin && (
                     <Table.Td>
-                      <Group gap={4}>
+                      <Group gap={4} wrap="nowrap" justify="center">
                         <Tooltip label={editTooltip}>
                           <ActionIcon
                             variant="subtle"
