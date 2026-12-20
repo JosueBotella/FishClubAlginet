@@ -1,3 +1,4 @@
+using FishClubAlginet.API.Infrastructure;
 using System.IdentityModel.Tokens.Jwt;
 using FishClubAlginet.Application;
 
@@ -6,6 +7,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString(ApplicationConstants.Database.ConnectionName)
     ?? throw new InvalidOperationException(ApplicationConstants.Database.MigrationErrorMessage);
 var configuration = builder.Configuration;
+builder.Services.AddAccessEmail(configuration);
 
 // El interceptor se registra como Singleton para permitir inyección de dependencias futura
 // (loggers, clocks, etc.) sin cambiar la firma del constructor de AppDbContext.
