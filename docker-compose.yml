@@ -6,45 +6,34 @@
 #   2) docker compose up --build
 #
 # Servicios:
-#   - db:       SQL Server 2022
+#   - db:       PostgreSQL 16 (Alpine)
 #   - api:      ASP.NET Core 10 (HTTP plano en :5000)
 #   - frontend: Vite dev server con HMR (:5173)
 # =============================================================
 
 services:
 
-  db:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: fishclub-db
+  postgres:
+    image: postgres:16-alpine
+    container_name: fishclub-postgres
     environment:
-      ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: ${SA_PASSWORD}
-      MSSQL_PID: "Developer"
+      POSTGRES_USER: ${POSTGRES_USER:-fishclub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-FishClubAlginetDb}
     ports:
-      - "${DB_PORT:-14333}:1433"   # expuesto al host por si quieres conectar con SSMS / Azure Data Studio
+      - "127.0.0.1:${DB_PORT:-5432}:5432"   # expuesto al host por si quieres conectar con DBeaver / pgAdmin
     volumes:
-      - mssql_data:/var/opt/mssql
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      # Comprueba que SQL Server acepta conexiones antes de marcar el servicio como "healthy"
       test:
         [
-          "CMD",
-          "/opt/mssql-tools18/bin/sqlcmd",
-          "-S",
-          "127.0.0.1",
-          "-U",
-          "sa",
-          "-P",
-          "${SA_PASSWORD}",
-          "-C",
-          "-Q",
-          "SELECT 1"
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER:-fishclub} -d $${POSTGRES_DB:-FishClubAlginetDb}"
         ]
-
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 30s
+      start_period: 10s
     restart: unless-stopped
 
   api:
@@ -52,14 +41,17 @@ services:
       context: .
       dockerfile: FishClubAlginet.API/Dockerfile
     container_name: fishclub-api
+    volumes:
+      - profile_photos:/app/private-photos
     depends_on:
-      db:
+      postgres:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      Database__SeedDemo: ${SEED_DEMO:-false}
       ASPNETCORE_URLS: http://+:8080
       # .NET interpreta el doble guión bajo como separador de secciones de configuración
-      ConnectionStrings__LocalConnectionString: "Server=db,1433;Database=FishClubAlginetDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False;"
+      ConnectionStrings__LocalConnectionString: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-FishClubAlginetDb};Username=${POSTGRES_USER:-fishclub};Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}"
       JwtSettings__SecretKey: ${JWT_SECRET_KEY}
       JwtSettings__Issuer: ${JWT_ISSUER:-FishClubAlginetAPI}
       JwtSettings__Audience: ${JWT_AUDIENCE:-FishClubAlginetUsers}
@@ -88,5 +80,6 @@ services:
     restart: unless-stopped
 
 volumes:
-  mssql_data:
+  profile_photos:
+  postgres_data:
     driver: local

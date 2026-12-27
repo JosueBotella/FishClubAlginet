@@ -14,11 +14,12 @@ builder.Services.AddSingleton<IDomainEventTypeResolver, DomainEventTypeResolver>
 
 builder.Services.AddDbContext<AppDbContext>((sp, options) =>
 {
-    options.UseSqlServer(connectionString);
+    options.UseNpgsql(connectionString);
     options.AddInterceptors(sp.GetRequiredService<ConvertDomainEventsToOutboxMessagesInterceptor>());
 });
 builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWorkService>();
+builder.Services.AddSingleton<ProfilePhotoStore>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 builder.Services.AddScoped<ITokenSessionValidator, TokenSessionValidator>();
@@ -114,12 +115,14 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     try
     {
-        await DbInitializer.InitializeDatabaseAsync(services);
+        await DbInitializer.InitializeDatabaseAsync(services,
+            app.Environment.IsDevelopment() && configuration.GetValue<bool>("Database:SeedDemo"));
     }
     catch (Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, ApplicationConstants.Database.MigrationErrorMessage);
+        throw;
     }
 }
 

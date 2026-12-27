@@ -18,7 +18,8 @@ public class UpdateCompetitionResultCommandHandlerTests
         _handler = new UpdateCompetitionResultCommandHandler(
             _mockResultRepo.Object,
             _mockCompRepo.Object,
-            _mockUnitOfWork.Object);
+            _mockUnitOfWork.Object, Mock.Of<IGenericRepository<League, Guid>>(),
+            new FishClubAlginet.Application.Services.PointsCalculatorService());
     }
 
     [Fact]

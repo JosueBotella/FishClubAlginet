@@ -57,7 +57,7 @@ FishClubAlginet.Tests         → Unit tests (xUnit, Moq, FluentAssertions)
 - **League:** Id (Guid), Name, Year (int), IsActive, MinPoints (int, default 5 — puntos mínimos que recibe cada participante), WorstResultsToDiscard (int, default 0 — nº de peores resultados a restar en clasificación por puntos). → 1:N con Competitions.
   - Reglas de negocio:
     - Siempre se calculan DOS clasificaciones: por peso total acumulado (gramos) y por puntos (sistema resta).
-    - Sistema de puntos: el 1º recibe 20 puntos base de ranking, descendiendo 1 punto por cada puesto sucesivo (1º = 20, 2º = 19, 3º = 18, etc.) hasta la posición 20 (+1 punto). Además, cada asistente recibe MinPoints (default 5) de asistencia. En caso de empate en el top 20, se reparte 1 punto adicional entre los empatados (+1 / nEmpatados a cada uno). Ejemplo: 2º y 3º empatados sin contar asistencia reciben 19.5 y 18.5 puntos respectivamente (con MinPoints = 5, el total es 24.5 y 23.5).
+    - Sistema de puntos: el 1º recibe 20 puntos base de ranking, descendiendo 1 punto por cada puesto sucesivo (1º = 20, 2º = 19, 3º = 18, etc.) hasta la posición 20 (+1 punto). Además, cada asistente recibe MinPoints (default 5) de asistencia. En caso de empate en los 20 primeros puestos, cada pescador recibe los puntos del puesto compartido y un punto adicional completo. Ejemplo con 5 de asistencia y empate en segundo puesto, ambos suman 5 + 19 + 1 = 25. Véase changes/012-empates.
     - Sistema resta: al total de puntos acumulados se le descuentan los N peores resultados (WorstResultsToDiscard).
     - No participar en un concurso = no recibir puntos (no se asigna MinPoints por ausencia).
 

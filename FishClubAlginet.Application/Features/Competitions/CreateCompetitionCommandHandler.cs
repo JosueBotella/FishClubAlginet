@@ -36,6 +36,9 @@ public sealed class CreateCompetitionCommandHandler
 
     public async Task<ErrorOr<Guid>> Handle(CreateCompetitionCommand request, CancellationToken cancellationToken)
     {
+        if (request.BiggestCatchMinWeightInGrams is <= 0)
+            return Error.Validation("Competition.InvalidMinimum", "El mínimo debe ser al menos un gramo.");
+
         var league = await _leagueRepository.GetById(request.LeagueId);
         if (league is null || league.IsDeleted)
         {
