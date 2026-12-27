@@ -13,15 +13,15 @@
 
 services:
 
-  db:
+  postgres:
     image: postgres:16-alpine
-    container_name: fishclub-db
+    container_name: fishclub-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-fishclub}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMe!StrongPassword123}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB:-FishClubAlginetDb}
     ports:
-      - "${DB_PORT:-5432}:5432"   # expuesto al host por si quieres conectar con DBeaver / pgAdmin
+      - "127.0.0.1:${DB_PORT:-5432}:5432"   # expuesto al host por si quieres conectar con DBeaver / pgAdmin
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -44,13 +44,14 @@ services:
     volumes:
       - profile_photos:/app/private-photos
     depends_on:
-      db:
+      postgres:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      Database__SeedDemo: ${SEED_DEMO:-false}
       ASPNETCORE_URLS: http://+:8080
       # .NET interpreta el doble guión bajo como separador de secciones de configuración
-      ConnectionStrings__LocalConnectionString: "Host=db;Port=5432;Database=${POSTGRES_DB:-FishClubAlginetDb};Username=${POSTGRES_USER:-fishclub};Password=${POSTGRES_PASSWORD:-ChangeMe!StrongPassword123}"
+      ConnectionStrings__LocalConnectionString: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-FishClubAlginetDb};Username=${POSTGRES_USER:-fishclub};Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}"
       JwtSettings__SecretKey: ${JWT_SECRET_KEY}
       JwtSettings__Issuer: ${JWT_ISSUER:-FishClubAlginetAPI}
       JwtSettings__Audience: ${JWT_AUDIENCE:-FishClubAlginetUsers}

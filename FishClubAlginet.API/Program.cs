@@ -115,12 +115,14 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     try
     {
-        await DbInitializer.InitializeDatabaseAsync(services);
+        await DbInitializer.InitializeDatabaseAsync(services,
+            app.Environment.IsDevelopment() && configuration.GetValue<bool>("Database:SeedDemo"));
     }
     catch (Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, ApplicationConstants.Database.MigrationErrorMessage);
+        throw;
     }
 }
 

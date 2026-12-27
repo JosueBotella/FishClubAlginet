@@ -2,7 +2,7 @@ namespace FishClubAlginet.Infrastructure.Persistence.DbInitializer;
 
 public static class DbInitializer
 {
-    public static async Task InitializeDatabaseAsync(IServiceProvider serviceProvider)
+    public static async Task InitializeDatabaseAsync(IServiceProvider serviceProvider, bool seedDemo = false)
     {
         using var scope = serviceProvider.CreateScope();
         var services = scope.ServiceProvider;
@@ -22,8 +22,11 @@ public static class DbInitializer
 
                 await context.Database.MigrateAsync();
                 await RolesSeed.SeedAsync(roleManager);
-                await AccountsSeed.SeedAsync(context, userManager);
-                await FishermanSeed.SeedAsync(context);
+                if (seedDemo && !await context.Users.AnyAsync() && !await context.Fishermen.AnyAsync())
+                {
+                    await AccountsSeed.SeedAsync(context, userManager);
+                    await FishermanSeed.SeedAsync(context);
+                }
                 logger.LogInformation("Database initialized and seeded successfully.");
                 break;
             }
