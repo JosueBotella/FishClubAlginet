@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
-
 namespace FishClubAlginet.Infrastructure.Persistence.Configurations;
 
 public class LeagueSeasonSnapshotConfiguration : IEntityTypeConfiguration<LeagueSeasonSnapshot>
@@ -21,7 +19,7 @@ public class LeagueSeasonSnapshotConfiguration : IEntityTypeConfiguration<League
 
         builder.Property(x => x.SnapshotDataJson)
             .IsRequired()
-            .HasColumnType("nvarchar(max)");
+            .HasColumnType("text");
 
         builder.HasIndex(x => x.LeagueId)
             .IsUnique()

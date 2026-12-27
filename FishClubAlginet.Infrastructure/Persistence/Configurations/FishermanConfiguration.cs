@@ -29,7 +29,7 @@ public class FishermanConfiguration : IEntityTypeConfiguration<Fisherman>
 
         builder.HasIndex(x => x.FederationNumber)
             .IsUnique()
-            .HasFilter("[FederationNumber] IS NOT NULL")
+            .HasFilter("\"FederationNumber\" IS NOT NULL")
             .HasDatabaseName("IX_Fishermen_FederationNumber");
 
         builder.Property(x => x.DocumentType)
