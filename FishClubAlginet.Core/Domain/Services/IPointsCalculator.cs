@@ -7,7 +7,7 @@ namespace FishClubAlginet.Core.Domain.Services;
 ///   1. Sort attendees by WeightInGrams descending.
 ///   2. Every attendee receives <c>minPoints</c> just for attending.
 ///   3. Ranking bonus (fixed scale): position 1 → +20, position 2 → +19, … position 20 → +1, beyond → +0.
-///   4. Ties within the top 20: each tied participant receives an additional +1/tieCount bonus.
+///   4. Ties share the same rank and ranking bonus. Each tied participant at ranks 1–20 earns one extra point.
 ///   5. Non-attendees receive 0 points and ranking 0.
 /// </summary>
 public interface IPointsCalculator
