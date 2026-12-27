@@ -293,6 +293,7 @@ export default function CompetitionResultsPage() {
 
   // ── Ranking badge ─────────────────────────────────────────────────────────
   const rankBadge = (ranking: number) => {
+    if (ranking === 0) return <Text size="sm" aria-label="Sin posición">—</Text>;
     if (ranking === 1) return <Badge color="yellow" variant="filled">1</Badge>;
     if (ranking === 2) return <Badge color="gray" variant="filled">2</Badge>;
     if (ranking === 3) return <Badge color="orange" variant="filled">3</Badge>;

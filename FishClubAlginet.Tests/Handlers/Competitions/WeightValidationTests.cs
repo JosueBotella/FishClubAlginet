@@ -21,7 +21,8 @@ public class WeightValidationTests
         var work = new Mock<IUnitOfWork>();
         results.Setup(x => x.GetById(row.Id)).ReturnsAsync(row);
         contests.Setup(x => x.GetById(competition.Id)).ReturnsAsync(competition);
-        var handler = new UpdateCompetitionResultCommandHandler(results.Object, contests.Object, work.Object);
+        var handler = new UpdateCompetitionResultCommandHandler(results.Object, contests.Object, work.Object,
+            Mock.Of<IGenericRepository<League, Guid>>(), new FishClubAlginet.Application.Services.PointsCalculatorService());
         var response = await handler.Handle(new(row.Id, true, grams, biggest), default);
         Assert.True(response.IsError);
         Assert.Equal(25m, row.Points);
