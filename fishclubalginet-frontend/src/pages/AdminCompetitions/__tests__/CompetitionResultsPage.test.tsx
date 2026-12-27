@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { renderWithProviders } from '../../../test/renderWithProviders';
 import CompetitionResultsPage from '../CompetitionResultsPage';
@@ -22,7 +22,7 @@ vi.mock('../../../hooks', () => ({
   useAuth: vi.fn(),
 }));
 
-import { getCompetitionById, getCompetitionResults } from '../../../api/competitionsApi';
+import { getCompetitionById, getCompetitionResults, updateBiggestCatchConfig } from '../../../api/competitionsApi';
 import { useAuth } from '../../../hooks';
 
 const mockedGetCompById = getCompetitionById as ReturnType<typeof vi.fn>;
@@ -108,6 +108,39 @@ describe('CompetitionResultsPage', () => {
     expect(screen.getByText('#12')).toBeInTheDocument();
     expect(screen.getByLabelText('Mínimo pieza mayor (g):')).toBeInTheDocument();
     expect(screen.getByText('Acciones')).toBeInTheDocument();
+  });
+
+  it('no confunde decimales con gramos ni elimina el mínimo por una entrada inválida', async () => {
+    mockedUseAuth.mockReturnValue({
+      user: { id: 'admin-1', roles: ['Admin'] },
+      hasRole: (role: string) => role === 'Admin',
+    });
+    renderWithProviders(
+      <MemoryRouter initialEntries={['/competitions/comp-101/results']}>
+        <Routes>
+          <Route path="/competitions/:competitionId/results" element={<CompetitionResultsPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const input = await screen.findByLabelText('Mínimo pieza mayor (g):');
+    const save = screen.getByRole('button', { name: 'Guardar' });
+    fireEvent.change(input, { target: { value: '2,5' } });
+    expect(save).toBeDisabled();
+    expect(updateBiggestCatchConfig).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('Unidad de Mínimo pieza mayor'), { target: { value: 'kg' } });
+    expect(screen.getByText('2500 g = 2,5 kg')).toBeInTheDocument();
+    fireEvent.click(save);
+    expect(updateBiggestCatchConfig).toHaveBeenCalledWith('comp-101', { minWeightInGrams: 2500 });
+    await waitFor(() => expect(save).toBeEnabled());
+    fireEvent.change(input, { target: { value: '2.5' } });
+    fireEvent.click(save);
+    expect(updateBiggestCatchConfig).toHaveBeenLastCalledWith('comp-101', { minWeightInGrams: 2500 });
+    await waitFor(() => expect(save).toBeEnabled());
+    fireEvent.change(screen.getByLabelText('Unidad de Mínimo pieza mayor'), { target: { value: 'g' } });
+    fireEvent.change(input, { target: { value: '2.000' } });
+    fireEvent.click(save);
+    expect(updateBiggestCatchConfig).toHaveBeenLastCalledWith('comp-101', { minWeightInGrams: 2000 });
+    await waitFor(() => expect(save).toBeEnabled());
   });
 
   it('como Fisherman (miembro), muestra los resultados en modo solo lectura sin controles de edición', async () => {

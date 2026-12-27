@@ -229,3 +229,16 @@
 }
 .club-weight-form { row-gap: 5px; }
 .club-weight-form .mantine-Button-root { padding-inline: 12px; }
+
+.club-weight-field .mantine-NativeSelect-input {
+  height: 48px;
+  font-size: 17px;
+  background: #fffefa;
+  border-color: #bac7bd;
+}
+@media (min-width: 48em) and (pointer: fine) and (not (any-pointer: coarse)) {
+  .club-weight-field .mantine-NativeSelect-input { height: 40px; }
+}
+@media (min-width: 32em) {
+  .club-weight-form > .mantine-Button-root { margin-top: 26px; }
+}
