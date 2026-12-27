@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Club de Pesca Alginet</title>
+  <rect width="32" height="32" rx="8" fill="#082F32"/>
+  <path fill="#FFBF62" d="M12 14 3 9q2 7 0 14l9-5zm1-3 2-6 7 5z"/>
+  <path fill="#fff5da" d="M9 16Q19 2 29 16 19 30 9 16Z"/>
+  <circle cx="23" cy="15" r="2" fill="#082F32"/>
+</svg>

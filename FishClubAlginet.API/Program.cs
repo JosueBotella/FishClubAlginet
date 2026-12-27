@@ -19,6 +19,7 @@ builder.Services.AddDbContext<AppDbContext>((sp, options) =>
 });
 builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWorkService>();
+builder.Services.AddSingleton<ProfilePhotoStore>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 builder.Services.AddScoped<ITokenSessionValidator, TokenSessionValidator>();

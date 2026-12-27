@@ -44,6 +44,8 @@ services:
       context: .
       dockerfile: FishClubAlginet.API/Dockerfile
     container_name: fishclub-api-prod
+    volumes:
+      - profile_photos:/app/private-photos
     depends_on:
       db:
         condition: service_healthy
@@ -74,5 +76,6 @@ services:
     restart: always
 
 volumes:
+  profile_photos:
   mssql_data_prod:
     driver: local
