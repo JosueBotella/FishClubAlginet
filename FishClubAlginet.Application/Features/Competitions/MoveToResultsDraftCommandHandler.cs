@@ -38,15 +38,7 @@ public sealed class MoveToResultsDraftCommandHandler
         if (competition.Status != CompetitionStatus.Closed)
             return Errors.Competition.NotInClosed;
 
-        var league = await _leagueRepository.GetById(competition.LeagueId);
-        var minPoints = league?.MinPoints ?? 5;
-
-        var results = _resultRepository
-            .GetAll()
-            .Where(r => r.CompetitionId == request.CompetitionId && !r.IsDeleted)
-            .ToList();
-
-        _pointsCalculator.CalculateAndAssign(results, minPoints);
+        await DraftScoring.RecalculateAsync(competition, _resultRepository, _leagueRepository, _pointsCalculator);
 
         competition.MoveToResultsDraft();
         competition.RaiseDomainEvent(new CompetitionMovedToResultsDraftDomainEvent
@@ -55,7 +47,8 @@ public sealed class MoveToResultsDraftCommandHandler
             LeagueId = competition.LeagueId
         });
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var save = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        if (save.IsError) return save.Errors;
         return Result.Success;
     }
 }

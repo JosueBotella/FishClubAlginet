@@ -1,3 +1,4 @@
+import { IconDeviceFloppy } from '@tabler/icons-react';
 import { useEffect } from 'react';
 import {
   Modal,
@@ -132,7 +133,7 @@ export default function CreateEditLeagueModal({ opened, onClose, onSuccess, leag
             <Button type="button" className="embalse-secondary-btn" onClick={onClose}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={!form.isDirty()}>
+            <Button type="submit" leftSection={isEditing ? <IconDeviceFloppy size={17} aria-hidden="true" /> : undefined} disabled={!form.isDirty()}>
               {isEditing ? 'Guardar cambios' : 'Crear'}
             </Button>
           </Group>

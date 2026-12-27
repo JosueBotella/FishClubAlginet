@@ -25,6 +25,9 @@ public sealed class UpdateBiggestCatchConfigCommandHandler
         if (competition is null || competition.IsDeleted)
             return Errors.Competition.NotFound;
 
+        if (request.MinWeightInGrams is <= 0)
+            return Error.Validation("Competition.InvalidMinimum", "El mínimo debe ser al menos un gramo.");
+
         competition.SetBiggestCatchMinWeight(request.MinWeightInGrams);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success;
