@@ -1,3 +1,5 @@
+using FishClubAlginet.Core.Domain.Services;
+
 namespace FishClubAlginet.Application.Features.Competitions;
 
 public record UpdateCompetitionResultCommand(
@@ -11,16 +13,22 @@ public sealed class UpdateCompetitionResultCommandHandler
 {
     private readonly IGenericRepository<CompetitionResult, Guid> _resultRepository;
     private readonly IGenericRepository<Competition, Guid> _competitionRepository;
+    private readonly IGenericRepository<League, Guid> _leagueRepository;
+    private readonly IPointsCalculator _pointsCalculator;
     private readonly IUnitOfWork _unitOfWork;
 
     public UpdateCompetitionResultCommandHandler(
         IGenericRepository<CompetitionResult, Guid> resultRepository,
         IGenericRepository<Competition, Guid> competitionRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IGenericRepository<League, Guid> leagueRepository,
+        IPointsCalculator pointsCalculator)
     {
         _resultRepository = resultRepository;
         _competitionRepository = competitionRepository;
         _unitOfWork = unitOfWork;
+        _leagueRepository = leagueRepository;
+        _pointsCalculator = pointsCalculator;
     }
 
     public async Task<ErrorOr<Success>> Handle(
@@ -35,11 +43,21 @@ public sealed class UpdateCompetitionResultCommandHandler
         if (competition is null || competition.IsDeleted)
             return Errors.Competition.NotFound;
 
-        // Raw result recorded here; Points/Ranking are calculated later by
-        // IPointsCalculator when the competition moves to ResultsDraft.
+        if (competition.Status == CompetitionStatus.ResultsValidated)
+            return Errors.Competition.AlreadyValidated;
+
+        if (request.WeightInGrams < 0 || request.BiggestCatchWeight is < 0 ||
+            request.BiggestCatchWeight > request.WeightInGrams)
+            return Error.Validation("Competition.InvalidWeight",
+                "Los pesos deben ser positivos o cero y la pieza mayor no puede superar el peso total.");
+
         result.RecordResult(request.DidAttend, request.WeightInGrams, request.BiggestCatchWeight);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        if (competition.Status == CompetitionStatus.ResultsDraft)
+            await DraftScoring.RecalculateAsync(competition, _resultRepository, _leagueRepository, _pointsCalculator);
+
+        var save = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        if (save.IsError) return save.Errors;
         return Result.Success;
     }
 }

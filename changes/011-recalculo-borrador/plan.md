@@ -1,0 +1,3 @@
+Compartir el cálculo de entrada en borrador y el de edición. Tras validar y aplicar el peso, usar las entidades seguidas por el mismo contexto y excluir inscripciones eliminadas. Guardar la corrección y la clasificación en una única transacción. Propagar fallos de persistencia. Al consultar, ordenar por posición asignada y dejar al final a quienes no puntuaron. La pantalla ya vuelve a pedir los resultados al guardar.
+
+Para que el cálculo sea repetible, los empates entran en el servicio en orden de inscripción y, si coincide la fecha, de identificador. Se mantiene el reparto anterior, que puede asignar puntos distintos a participantes con el mismo puesto. La fecha de modificación del concurso permite comprobar su versión al guardar ediciones concurrentes.
