@@ -72,6 +72,7 @@ public sealed class DraftRecalculationTests : IDisposable
         await Edit(3000);
         var tied = await mediator.Send(new GetCompetitionResultsQuery(contest.Id));
         Assert.Equal(new[] { 1, 1, 3 }, tied.Value.Select(r => r.Ranking));
+        Assert.Equal(new decimal[] { 28, 28, 25 }, tied.Value.Select(r => r.Points));
         await Edit(0, false);
         var after = await mediator.Send(new GetCompetitionResultsQuery(contest.Id));
         Assert.Equal(new[] { 1, 2, 0 }, after.Value.Select(r => r.Ranking));

@@ -68,58 +68,28 @@ public class PointsCalculatorServiceTests
     // ── Ties ─────────────────────────────────────────────────────────────────
 
     [Fact]
-    public void CalculateAndAssign_TwoWayTie_EachGetsTieBonusHalf()
+    public void CalculateAndAssign_TwoWayTie_SamePointsDoNotMergeDifferentWeights()
     {
-        // Positions 2 and 3 tie:
-        // Rank 2 → 5 + 19 + 0.5 = 24.5
-        // Rank 3 → 5 + 18 + 0.5 = 23.5
-        var a = MakeAttendee(5000);
-        var b = MakeAttendee(3000);
-        var c = MakeAttendee(3000);
-        var d = MakeAttendee(500);
+        var rows = new[] { MakeAttendee(5000), MakeAttendee(4000), MakeAttendee(4000), MakeAttendee(3000) };
+        _sut.CalculateAndAssign(rows, minPoints: 5);
 
-        _sut.CalculateAndAssign([a, b, c, d], minPoints: 5);
-
-        Assert.Equal(25m,   a.Points); // rank 1, no tie
-        Assert.Equal(24.5m, b.Points); // rank 2, tied
-        Assert.Equal(23.5m, c.Points); // rank 3, tied
-        Assert.Equal(22m,   d.Points); // rank 4, no tie
-
-        Assert.Equal(1, a.Ranking);
-        Assert.Equal(2, b.Ranking); // both share rank 2
-        Assert.Equal(2, c.Ranking);
-        Assert.Equal(4, d.Ranking);
+        Assert.Equal(new decimal[] { 25, 25, 25, 22 }, rows.Select(r => r.Points));
+        Assert.Equal(new[] { 1, 2, 2, 4 }, rows.Select(r => r.Ranking));
     }
 
     [Fact]
-    public void CalculateAndAssign_ThreeWayTie_EachKeepsPositionBonusPlusOneThird()
+    public void CalculateAndAssign_ThreeWayTie_EachGetsFullFirstPlaceAndOneExtraPoint()
     {
-        // Positions 1, 2, 3 tie. Each keeps its position's ranking bonus + 1/3 shared:
-        // Sorted position 1 → 5 + 20 + 1/3
-        // Sorted position 2 → 5 + 19 + 1/3
-        // Sorted position 3 → 5 + 18 + 1/3
-        // All assigned Ranking = 1
-        var a = MakeAttendee(5000);
-        var b = MakeAttendee(5000);
-        var c = MakeAttendee(5000);
+        var rows = new[] { MakeAttendee(5000), MakeAttendee(5000), MakeAttendee(5000) };
+        _sut.CalculateAndAssign(rows, minPoints: 5);
 
-        var all = new List<CompetitionResult> { a, b, c };
-        _sut.CalculateAndAssign(all, minPoints: 5);
-
-        var bonus = 1m / 3m;
-        var posPoints = all.Select(r => r.Points).OrderByDescending(p => p).ToList();
-        Assert.Equal(5m + 20m + bonus, posPoints[0]);
-        Assert.Equal(5m + 19m + bonus, posPoints[1]);
-        Assert.Equal(5m + 18m + bonus, posPoints[2]);
-        Assert.All(all, r => Assert.Equal(1, r.Ranking));
+        Assert.All(rows, r => Assert.Equal(26m, r.Points));
+        Assert.All(rows, r => Assert.Equal(1, r.Ranking));
     }
 
     [Fact]
     public void CalculateAndAssign_TieStraddlingPosition20_AppliesTieBonus()
     {
-        // Positions 20 and 21 tie (group starts at 20 which is within top 20):
-        // Rank 20 → 5 + 1 + 0.5 = 6.5
-        // Rank 21 → 5 + 0 + 0.5 = 5.5
         var attendees = Enumerable.Range(1, 19)
             .Select(i => MakeAttendee(10000 - i * 100))
             .ToList();
@@ -128,8 +98,8 @@ public class PointsCalculatorServiceTests
 
         _sut.CalculateAndAssign(attendees, minPoints: 5);
 
-        Assert.Equal(6.5m, attendees[19].Points); // rank 20, tied
-        Assert.Equal(5.5m, attendees[20].Points); // rank 21, tied
+        Assert.Equal(7m, attendees[19].Points);
+        Assert.Equal(7m, attendees[20].Points);
         Assert.Equal(20, attendees[19].Ranking);
         Assert.Equal(20, attendees[20].Ranking);
     }
