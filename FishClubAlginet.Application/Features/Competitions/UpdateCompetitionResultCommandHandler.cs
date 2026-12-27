@@ -35,6 +35,14 @@ public sealed class UpdateCompetitionResultCommandHandler
         if (competition is null || competition.IsDeleted)
             return Errors.Competition.NotFound;
 
+        if (competition.Status == CompetitionStatus.ResultsValidated)
+            return Errors.Competition.AlreadyValidated;
+
+        if (request.WeightInGrams < 0 || request.BiggestCatchWeight is < 0 ||
+            request.BiggestCatchWeight > request.WeightInGrams)
+            return Error.Validation("Competition.InvalidWeight",
+                "Los pesos deben ser positivos o cero y la pieza mayor no puede superar el peso total.");
+
         // Raw result recorded here; Points/Ranking are calculated later by
         // IPointsCalculator when the competition moves to ResultsDraft.
         result.RecordResult(request.DidAttend, request.WeightInGrams, request.BiggestCatchWeight);
