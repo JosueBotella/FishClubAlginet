@@ -1,0 +1,3 @@
+- [ ] Reproducir la discrepancia con pruebas antes de modificar la aplicación.
+- [ ] Reutilizar el cálculo al editar y respetar las posiciones guardadas al consultar.
+- [ ] Comprobar orden, asistencia, empates, aislamiento, guardado y suites de regresión.
