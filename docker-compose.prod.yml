@@ -54,6 +54,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__LocalConnectionString: "Host=db;Port=5432;Database=${POSTGRES_DB:-FishClubAlginetDb};Username=${POSTGRES_USER:-fishclub};Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}"
       Email__Provider: "${EMAIL_PROVIDER:-Disabled}"
+      Email__PublicOrigin: "${EMAIL_PUBLIC_ORIGIN:-}"
       Email__Brevo__Endpoint: "${BREVO_ENDPOINT:-https://api.brevo.com/v3/smtp/email}"
       Email__Brevo__Sender: "${BREVO_SENDER:-}"
       Email__Brevo__TemplateId: "${BREVO_TEMPLATE_ID:-}"

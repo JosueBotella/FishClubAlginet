@@ -8,6 +8,11 @@ var connectionString = builder.Configuration.GetConnectionString(ApplicationCons
     ?? throw new InvalidOperationException(ApplicationConstants.Database.MigrationErrorMessage);
 var configuration = builder.Configuration;
 builder.Services.AddAccessEmail(configuration);
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<MemberLinks>();
+builder.Services.AddSingleton<AccessQueue>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<AccessQueue>());
 
 // El interceptor se registra como Singleton para permitir inyección de dependencias futura
 // (loggers, clocks, etc.) sin cambiar la firma del constructor de AppDbContext.
