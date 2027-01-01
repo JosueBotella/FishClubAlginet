@@ -244,6 +244,9 @@ namespace FishClubAlginet.Infrastructure.Migrations
                         .HasDatabaseName("IX_Fishermen_FederationNumber")
                         .HasFilter("\"FederationNumber\" IS NOT NULL");
 
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
                     b.ToTable("Fishermen", (string)null);
                 });
 

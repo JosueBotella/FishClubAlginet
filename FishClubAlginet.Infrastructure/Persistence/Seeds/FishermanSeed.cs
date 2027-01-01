@@ -7,6 +7,9 @@ namespace FishClubAlginet.Infrastructure.Persistence.Seeds;
 [SuppressMessage("Security", "S2245:Using weak random number generator", Justification = "Deterministic test seed data generation only")]
 public static class FishermanSeed
 {
+    private const string AdminLicense = "FED00026";
+    private const string MemberLicense = "FED00002";
+
     public static async Task SeedAsync(AppDbContext context)
     {
         var adminUser = await context.Users.FirstOrDefaultAsync(u => u.Email == SeedConstants.DefaultAdminEmail);
@@ -17,7 +20,7 @@ public static class FishermanSeed
             // Link test accounts if not already linked
             if (adminUser is not null && !await context.Set<Fisherman>().AnyAsync(f => f.UserId == adminUser.Id))
             {
-                var adminFisherman = await context.Set<Fisherman>().FirstOrDefaultAsync(f => f.FirstName == "JOSE GABRIEL" || f.Id == 1);
+                var adminFisherman = await context.Set<Fisherman>().FirstOrDefaultAsync(f => f.FederationLicense == AdminLicense && f.UserId == null && !f.IsDeleted);
                 if (adminFisherman is not null)
                 {
                     adminFisherman.UserId = adminUser.Id;
@@ -26,7 +29,7 @@ public static class FishermanSeed
 
             if (fishermanUser is not null && !await context.Set<Fisherman>().AnyAsync(f => f.UserId == fishermanUser.Id))
             {
-                var regularFisherman = await context.Set<Fisherman>().FirstOrDefaultAsync(f => f.FirstName == "PEDRO JOSE" || f.Id == 2);
+                var regularFisherman = await context.Set<Fisherman>().FirstOrDefaultAsync(f => f.FederationLicense == MemberLicense && f.UserId == null && !f.IsDeleted);
                 if (regularFisherman is not null)
                 {
                     regularFisherman.UserId = fishermanUser.Id;
@@ -101,11 +104,11 @@ public static class FishermanSeed
             var zipCode = $"{random.Next(10000, 52000):D5}";
 
             string? userId = null;
-            if (i == 0)
+            if (federationLicense == AdminLicense)
             {
                 userId = adminUserId;
             }
-            else if (i == 1)
+            else if (federationLicense == MemberLicense)
             {
                 userId = fishermanUserId;
             }
