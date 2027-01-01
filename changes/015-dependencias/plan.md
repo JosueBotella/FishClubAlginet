@@ -1,0 +1,1 @@
+Actualizar Identity y EF Core dentro de .NET 10. Aceptación: restaurar la solución y el migrador con auditoría transitiva, comprobar avisos y ejecutar las pruebas sin cambiar el esquema por la actualización.

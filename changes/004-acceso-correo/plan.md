@@ -5,3 +5,4 @@
 3. Limitar solicitudes por dirección y origen. Invalidar enlaces previos al reenviar. Usar un origen HTTPS configurado, evitar secretos en registros y no incluir sesiones en URL. Una lectura automática del correo no inicia sesión.
 4. Probar con un buzón local de desarrollo sin enviar correos reales. Usar el [adaptador intercambiable](correo.md) por entorno. Cualquier dependencia nueva requiere evaluación previa.
 5. Adaptar la pantalla móvil con instrucciones breves, confirmación y reenvío. Conservar una vía diferenciada para administradores.
+Usar Email:PublicOrigin (HTTPS), confirmación explícita desde fragmento, un envío por minuto por socio y diez minutos de vigencia. Mantener contraseña. Desactivar la opción si falta proveedor. Probar confirmación concurrente y revocación.
