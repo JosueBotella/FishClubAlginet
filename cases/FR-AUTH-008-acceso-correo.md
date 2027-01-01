@@ -10,3 +10,4 @@
 | Dirección desconocida, ficha ausente, cuenta bloqueada o con rol administrador | Mismo mensaje público, sin envío ni alta |
 | Bloqueo y posterior desbloqueo antes de confirmar | Enlace anterior revocado |
 | Límite de solicitudes alcanzado | Sin envío adicional ni revelación de la existencia de la cuenta |
+| Varias fichas activas para una misma cuenta | No enviar ni confirmar hasta que administración aclare el vínculo. Las nuevas semillas asignan una sola ficha por cuenta. |

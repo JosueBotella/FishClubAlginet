@@ -27,3 +27,15 @@ it('separa socios de alta y bajas, con recuento y acciones correspondientes', as
   expect(screen.getByRole('button', { name: 'Restaurar socio' })).toBeVisible();
   expect(screen.queryByText('Ferrer, Ana')).not.toBeInTheDocument();
 });
+
+vi.mock('../../../api/apiClient', () => ({
+  apiClient: { get: vi.fn(async () => ({ data: { current: {}, history: [] } })), post: vi.fn(async () => ({ data: [] })) },
+}));
+
+it('ofrece historial separado por ficha y permite guardar sin justificante', async () => {
+  renderWithProviders(<AdminFishermenPage />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Editar socio' }));
+  await userEvent.click(await screen.findByRole('tab', { name: 'Licencias' }));
+  expect(await screen.findByText('Sin renovaciones registradas.')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Guardar renovación' })).toBeVisible();
+});

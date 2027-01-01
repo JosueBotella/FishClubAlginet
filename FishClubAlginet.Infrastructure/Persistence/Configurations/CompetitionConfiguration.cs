@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
-
 namespace FishClubAlginet.Infrastructure.Persistence.Configurations;
 
 public class CompetitionConfiguration : IEntityTypeConfiguration<Competition>
@@ -55,7 +53,7 @@ public class CompetitionConfiguration : IEntityTypeConfiguration<Competition>
             .IsUnique()
             .HasDatabaseName("IX_Competitions_LeagueId_CompetitionNumber");
 
-        // Optimistic concurrency control token
+        // Optimistic concurrency control token (mapped to PostgreSQL xmin system column via Npgsql)
         builder.Property(x => x.RowVersion)
             .IsRowVersion();
     }

@@ -1,6 +1,3 @@
-using ErrorOr;
-using Microsoft.Data.SqlClient;
-
 namespace FishClubAlginet.Infrastructure.Services;
 
 /// <summary>
@@ -18,11 +15,10 @@ public sealed class UnitOfWorkService(AppDbContext context) : IUnitOfWork
             return await context.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex)
-            when (ex.InnerException is SqlException sqlEx
-                  && (sqlEx.Number == 2627 || sqlEx.Number == 2601))
+            when (ex.InnerException is PostgresException pgEx
+                  && pgEx.SqlState == PostgresErrorCodes.UniqueViolation)
         {
-            // 2627 = Violation of UNIQUE KEY constraint
-            // 2601 = Cannot insert duplicate key row in object with unique index
+            // 23505 = unique_violation (UNIQUE constraint or unique index)
             return Error.Conflict(
                 code: "Database.UniqueConstraintViolation",
                 description: "A record with these unique values already exists.");

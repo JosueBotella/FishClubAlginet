@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
-
 namespace FishClubAlginet.Infrastructure.Persistence.Configurations;
 
 public class CompetitionResultConfiguration : IEntityTypeConfiguration<CompetitionResult>
@@ -58,7 +56,7 @@ public class CompetitionResultConfiguration : IEntityTypeConfiguration<Competiti
         // Unique: one spot per competition (NULLs allowed — spot assigned after draw)
         builder.HasIndex(x => new { x.CompetitionId, x.AssignedSpotNumber })
             .IsUnique()
-            .HasFilter("[AssignedSpotNumber] IS NOT NULL")
+            .HasFilter("\"AssignedSpotNumber\" IS NOT NULL")
             .HasDatabaseName("IX_CompetitionResults_CompetitionId_SpotNumber");
     }
 }

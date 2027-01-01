@@ -1,0 +1,2 @@
+Vincular las renovaciones al pescador, incluso sin cuenta de acceso. Mostrar primero las más recientes. Guardar importes con precisión decimal. Servir documentos privados tras comprobar autorización en cada petición. Concretar límites y conservación de adjuntos antes de implementar.
+Una renovación por socio, tipo y año. Permitir corregir fecha, importe y notas y sustituir justificante privado (JPEG, PNG o PDF hasta 5 MiB). Descargar solo mediante autorización administrativa. Conservar en PostgreSQL junto al historial.

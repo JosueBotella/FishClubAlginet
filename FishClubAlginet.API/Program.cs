@@ -1,3 +1,6 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+using FishClubAlginet.API.Infrastructure;
 using System.IdentityModel.Tokens.Jwt;
 using FishClubAlginet.Application;
 
@@ -6,6 +9,24 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString(ApplicationConstants.Database.ConnectionName)
     ?? throw new InvalidOperationException(ApplicationConstants.Database.MigrationErrorMessage);
 var configuration = builder.Configuration;
+builder.Services.AddAccessEmail(configuration);
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    var limit = configuration.GetValue("Email:RequestsPerMinute", 30);
+    options.AddPolicy("email", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = limit,
+            Window = TimeSpan.FromMinutes(1)
+        }));
+});
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<MemberLinks>();
+builder.Services.AddSingleton<AccessQueue>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<AccessQueue>());
 
 // El interceptor se registra como Singleton para permitir inyección de dependencias futura
 // (loggers, clocks, etc.) sin cambiar la firma del constructor de AppDbContext.
@@ -14,11 +35,12 @@ builder.Services.AddSingleton<IDomainEventTypeResolver, DomainEventTypeResolver>
 
 builder.Services.AddDbContext<AppDbContext>((sp, options) =>
 {
-    options.UseSqlServer(connectionString);
+    options.UseNpgsql(connectionString);
     options.AddInterceptors(sp.GetRequiredService<ConvertDomainEventsToOutboxMessagesInterceptor>());
 });
 builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWorkService>();
+builder.Services.AddSingleton<ProfilePhotoStore>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 builder.Services.AddScoped<ITokenSessionValidator, TokenSessionValidator>();
@@ -114,12 +136,14 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     try
     {
-        await DbInitializer.InitializeDatabaseAsync(services);
+        await DbInitializer.InitializeDatabaseAsync(services,
+            app.Environment.IsDevelopment() && configuration.GetValue<bool>("Database:SeedDemo"));
     }
     catch (Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, ApplicationConstants.Database.MigrationErrorMessage);
+        throw;
     }
 }
 
@@ -145,6 +169,7 @@ if (!runningInContainer)
     app.UseHttpsRedirection();
 }
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

@@ -119,3 +119,19 @@ describe('LoginPage — Estilo Embalse (NFR-008)', () => {
     expect(alert).toHaveTextContent('Error de conexión. Inténtalo de nuevo.');
   });
 });
+
+import { apiClient } from '../../../api/apiClient';
+vi.mock('../../../api/apiClient', () => ({
+  apiClient: { get: vi.fn(async () => ({ data: { enabled: true } })), post: vi.fn() },
+}));
+
+it('solo canjea el enlace cuando el socio confirma', async () => {
+  const token = 'A'.repeat(64);
+  vi.mocked(apiClient.post).mockResolvedValueOnce({ data: { token: 'sesion' } });
+  renderLogin('/login#access=' + token);
+  const confirm = await screen.findByRole('button', { name: 'Confirmar acceso' });
+  expect(apiClient.post).not.toHaveBeenCalled();
+  await userEvent.click(confirm);
+  expect(apiClient.post).toHaveBeenCalledWith('/api/account/access/confirm', { token });
+  expect(mockLogin).toHaveBeenCalledWith('sesion');
+});

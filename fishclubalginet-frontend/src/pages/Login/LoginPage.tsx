@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { apiClient } from '../../api/apiClient';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Box,
   Card,
@@ -38,6 +39,42 @@ export default function LoginPage() {
     },
   });
 
+  const location = useLocation();
+  const [link, setLink] = useState(() => new URLSearchParams(location.hash.slice(1)).get('access'));
+  const [enabled, setEnabled] = useState(false);
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (location.hash.startsWith('#access=')) {
+      navigate(location.pathname + location.search, { replace: true });
+    }
+    apiClient.get('/api/account/access').then(r => setEnabled(r.data.enabled)).catch(() => setEnabled(false));
+  }, [location.hash, location.pathname, location.search, navigate]);
+
+  const emailAccess = async () => {
+    const email = form.values.userName.trim();
+    if (!link && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      form.setFieldError('userName', 'Introduce un correo válido.');
+      return;
+    }
+    setIsLoading(true);
+    setError(null);
+    setNotice('');
+    try {
+      if (link) {
+        const response = await apiClient.post('/api/account/access/confirm', { token: link });
+        login(response.data.token);
+        navigate(Routes.Home, { replace: true });
+      } else {
+        await apiClient.post('/api/account/access', { email });
+        setNotice('Si tu cuenta permite este acceso, recibirás un enlace válido durante diez minutos. Espera un minuto antes de repetir.');
+      }
+    } catch {
+      setError(link ? 'Enlace no válido o caducado. Solicita otro enlace.' : 'No se pudo solicitar el enlace. Inténtalo de nuevo.');
+      setLink(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
   const handleSubmit = async (values: typeof form.values) => {
     setError(null);
     setIsLoading(true);
@@ -157,6 +194,10 @@ export default function LoginPage() {
             </Button>
           </Stack>
         </form>
+        {(enabled || link) && <Button mt="sm" fullWidth variant="light" onClick={emailAccess} loading={isLoading}>
+          {link ? "Confirmar acceso" : "Recibir enlace por correo"}
+        </Button>}
+        {notice && <Alert mt="sm">{notice}</Alert>}
       </Card>
     </Box>
   );

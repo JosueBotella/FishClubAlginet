@@ -1,3 +1,7 @@
+import { Tabs } from '@mantine/core';
+import Renewals from './Renewals';
+import { MemberPhoto, PhotoEditor } from '../../components/MemberPhoto';
+import { IconDeviceFloppy } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Container,
@@ -239,7 +243,7 @@ export default function AdminFishermenPage() {
               <Table.Tr key={f.id}>
                 <Table.Td data-label="Nombre">
                   <Text size="sm" fw={500}>
-                    {f.lastName}, {f.firstName}
+                    <MemberPhoto id={f.id} name={`${f.lastName}, ${f.firstName}`}/>
                   </Text>
                 </Table.Td>
                 <Table.Td data-label="Documento">
@@ -368,6 +372,11 @@ export default function AdminFishermenPage() {
       >
         {editState && (
           <Stack gap="sm">
+            <Tabs defaultValue="profile" keepMounted={false}>
+              <Tabs.List mb="md"><Tabs.Tab value="profile">Ficha</Tabs.Tab><Tabs.Tab value="licenses">Licencias</Tabs.Tab></Tabs.List>
+              <Tabs.Panel value="licenses"><Renewals id={editState.id} /></Tabs.Panel>
+              <Tabs.Panel value="profile"><Stack gap="sm">
+            <PhotoEditor id={editState.id} name={`${editState.firstName} ${editState.lastName}`}/>
             <Group grow className="club-fields">
               <TextInput
                 label="Nombre"
@@ -415,11 +424,14 @@ export default function AdminFishermenPage() {
               <Button
                 loading={saving}
                 disabled={!editState.firstName.trim() || !editState.lastName.trim()}
+                leftSection={<IconDeviceFloppy size={17} aria-hidden="true" />}
                 onClick={handleSave}
               >
                 Guardar
               </Button>
             </Group>
+              </Stack></Tabs.Panel>
+            </Tabs>
           </Stack>
         )}
       </Modal>

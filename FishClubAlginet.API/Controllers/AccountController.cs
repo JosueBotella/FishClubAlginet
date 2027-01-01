@@ -15,23 +15,6 @@ public class AccountController : ApiController
        _mediator = mediator;
     }
 
-    [HttpPost("register")]
-    public async Task<IActionResult> Register([FromBody] RegisterUserDto request)
-    {
-        var command = new RegisterUserCommand(          
-            request.Email,
-            request.Password,
-            request.ConfirmPassword
-        );
-
-        var result = await _mediator.Send(command, default);
-
-        return result.Match(
-            token => Ok(new { Token = token }),
-            errors => Problem(errors)
-        );
-    }
-
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginDto request)
     {

@@ -58,11 +58,11 @@ La solución sigue la Regla de Dependencia, dividida en capas concéntricas:
 
 ## 🚢 Arranque rápido con Docker (Recomendado)
 
-Si solo quieres ver el proyecto funcionando, esta es la vía más rápida y la que evita instalar SDK de .NET, SQL Server o Node en local.
+Si solo quieres ver el proyecto funcionando, esta es la vía más rápida y la que evita instalar SDK de .NET, PostgreSQL o Node en local.
 
 ### Requisitos
-- **Docker Desktop** (Windows / macOS) o Docker Engine + Compose (Linux). Asignar al menos **4 GB de RAM** a Docker (SQL Server requiere ~2 GB).
-- En Mac con Apple Silicon (M1/M2/M3), la imagen de SQL Server 2022 funciona vía emulación amd64. Si notas mucha lentitud, considera usar `mcr.microsoft.com/azure-sql-edge` cambiando la imagen del servicio `db`.
+- **Docker Desktop** (Windows / macOS) o Docker Engine + Compose (Linux). Asignar al menos **4 GB de RAM** a Docker.
+- Si ya hay datos en SQL Server, seguir el [procedimiento de traslado](tools/ClubMigration/README.md) antes de arrancar la API.
 
 ### Pasos
 ```bash
@@ -81,9 +81,9 @@ docker compose up --build
 Cuando termine de arrancar:
 - Frontend: http://localhost:5173
 - API:      http://localhost:5000 (Scalar API reference en `/scalar`)
-- SQL Server expuesto en `localhost:1433` por si quieres conectar con SSMS / Azure Data Studio (usuario `sa`, password la del `.env`).
+- PostgreSQL 16 en `127.0.0.1:5432` con el puerto configurable mediante `DB_PORT`.
 
-El primer arranque tarda ~1–2 min (descarga de imágenes + arranque inicial de SQL Server + migraciones EF + seed). Los siguientes son mucho más rápidos.
+La API aplica las migraciones al arrancar. En desarrollo, establecer `SEED_DEMO=true` solo para crear datos de prueba en una base nueva. El valor predeterminado es falso.
 
 ### Comandos útiles
 | Comando | Para qué |
@@ -91,9 +91,9 @@ El primer arranque tarda ~1–2 min (descarga de imágenes + arranque inicial de
 | `docker compose up` | Arrancar (sin rebuild si ya hay imágenes) |
 | `docker compose up --build` | Rebuild forzado de imágenes |
 | `docker compose down` | Parar y eliminar contenedores (mantiene la DB en volumen) |
-| `docker compose down -v` | Parar y **borrar también la base de datos** |
+| `docker compose down -v` | Parar y **borrar los volúmenes de datos y fotos** |
 | `docker compose logs -f api` | Ver logs en vivo del backend |
-| `docker compose exec db /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -C` | Abrir consola SQL dentro del contenedor |
+| `docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` | Abrir la consola PostgreSQL |
 
 ### Producción
 Hay un compose separado optimizado (Nginx sirviendo el front, sin bind mounts, sin HMR):
@@ -111,7 +111,7 @@ El TLS (HTTPS) se asume gestionado por un reverse proxy externo (Cloudflare, Tra
 | Herramienta | Versión mínima | Notas |
 |---|---|---|
 | [.NET SDK](https://dotnet.microsoft.com/download) | 10.0 | |
-| [SQL Server Express](https://www.microsoft.com/sql-server/sql-server-downloads) | 2019+ | LocalDB también funciona |
+| PostgreSQL | 16 | También disponible mediante Docker Compose |
 | [Node.js](https://nodejs.org/) | 20 LTS | Incluye npm |
 | Visual Studio 2022 / VS Code | — | |
 
@@ -124,13 +124,13 @@ El TLS (HTTPS) se asume gestionado por un reverse proxy externo (Cloudflare, Tra
     ```
 
 2. **Configurar la cadena de conexión:**
-    Edita `FishClubAlginet.API/appsettings.Development.json` y apunta `ConnectionStrings:DefaultConnection` a tu instancia de SQL Server Express.
+    Configura la variable de entorno `ConnectionStrings__LocalConnectionString` con la conexión a PostgreSQL. Guarda las credenciales fuera del repositorio.
 
 3. **Aplicar migraciones y seeds:**
     ```bash
     dotnet ef database update --project FishClubAlginet.Infrastructure --startup-project FishClubAlginet.API
     ```
-    El `DbInitializer` crea roles, usuario admin y datos de prueba en el primer arranque.
+    El inicializador crea los roles. Para una base de pruebas vacía se puede activar `Database__SeedDemo=true` en desarrollo.
 
 4. **Arrancar la API:**
     ```bash

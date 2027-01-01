@@ -1,3 +1,6 @@
+import { WeightField, parseWeight, weight, type Weight } from '../../components/WeightField';
+import { MemberPhoto } from '../../components/MemberPhoto';
+import { IconDeviceFloppy } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -18,13 +21,11 @@ import {
   Checkbox,
   Pagination,
   Divider,
-  NumberInput,
   Switch,
   Tooltip,
 } from '@mantine/core';
 import {
   IconChevronLeft,
-  IconFish,
   IconMedal,
   IconUserPlus,
   IconSearch,
@@ -57,8 +58,8 @@ interface EditState {
   resultId: string;
   fishermanId: number;
   didAttend: boolean;
-  weightInGrams: number;
-  biggestCatchWeight: number | null;
+  total: Weight;
+  biggest: Weight;
 }
 
 export default function CompetitionResultsPage() {
@@ -85,7 +86,9 @@ export default function CompetitionResultsPage() {
   const [saving, setSaving] = useState(false);
 
   // Biggest catch config
-  const [biggestCatchMinWeight, setBiggestCatchMinWeight] = useState<number | null>(null);
+  const [minimum, setMinimum] = useState(weight(null));
+  const biggestCatchMinWeight = parseWeight(minimum);
+  const invalidMinimum = biggestCatchMinWeight === undefined || biggestCatchMinWeight === 0;
   const [savingConfig, setSavingConfig] = useState(false);
 
   // Register modal
@@ -124,7 +127,7 @@ export default function CompetitionResultsPage() {
         getCompetitionResults(competitionId),
       ]);
       setCompetition(comp);
-      setBiggestCatchMinWeight(comp.biggestCatchMinWeightInGrams ?? null);
+      setMinimum(weight(comp.biggestCatchMinWeightInGrams ?? null));
       setResults(data);
     } catch {
       setError('Error al cargar los resultados del concurso.');
@@ -155,7 +158,7 @@ export default function CompetitionResultsPage() {
 
   // ── Biggest catch config ──────────────────────────────────────────────────
   const handleSaveBiggestCatchConfig = async () => {
-    if (!competitionId) return;
+    if (!competitionId || invalidMinimum) return;
     setSavingConfig(true);
     try {
       await updateBiggestCatchConfig(competitionId, { minWeightInGrams: biggestCatchMinWeight });
@@ -173,20 +176,24 @@ export default function CompetitionResultsPage() {
       resultId: r.id,
       fishermanId: r.fishermanId,
       didAttend: r.didAttend,
-      weightInGrams: r.weightInGrams,
-      biggestCatchWeight: r.biggestCatchWeight ?? null,
+      total: weight(r.weightInGrams),
+      biggest: weight(r.biggestCatchWeight ?? null),
     });
   };
 
+  const total = editState?.didAttend ? parseWeight(editState.total) : 0;
+  const biggest = editState?.didAttend ? parseWeight(editState.biggest) : null;
+  const exceedsTotal = total != null && biggest != null && biggest > total;
+  const invalidResult = total == null || biggest === undefined || exceedsTotal;
   const handleSave = async () => {
-    if (!editState) return;
+    if (!editState || invalidResult) return;
     setSaving(true);
     try {
       await updateCompetitionResult(
         editState.resultId,
         editState.didAttend,
-        editState.weightInGrams,
-        editState.biggestCatchWeight
+        total,
+        biggest
       );
       notifications.show({
         title: 'Resultado actualizado',
@@ -286,6 +293,7 @@ export default function CompetitionResultsPage() {
 
   // ── Ranking badge ─────────────────────────────────────────────────────────
   const rankBadge = (ranking: number) => {
+    if (ranking === 0) return <Text size="sm" aria-label="Sin posición">—</Text>;
     if (ranking === 1) return <Badge color="yellow" variant="filled">1</Badge>;
     if (ranking === 2) return <Badge color="gray" variant="filled">2</Badge>;
     if (ranking === 3) return <Badge color="orange" variant="filled">3</Badge>;
@@ -351,31 +359,22 @@ export default function CompetitionResultsPage() {
 
       {/* Biggest catch minimum weight config */}
       {isAdmin && competition && (
-        <Group mb="md" align="flex-end" gap="xs">
-          <Text size="sm" c="dimmed" fw={500}>Mínimo pieza mayor (g):</Text>
-          <NumberInput
-            size="xs"
-            placeholder="Sin mínimo"
-            min={1}
-            value={biggestCatchMinWeight ?? ''}
-            onChange={(v) => setBiggestCatchMinWeight(typeof v === 'number' ? v : null)}
-            style={{ width: 130 }}
-          />
+        <Group className="club-weight-form" mb="md" align="flex-start" gap="xs">
+          <WeightField label="Mínimo pieza mayor" value={minimum} onChange={setMinimum} positive optional/>
           <Button
             size="xs"
             variant="light"
+            leftSection={<IconDeviceFloppy size={17} aria-hidden="true" />}
+            disabled={invalidMinimum}
             loading={savingConfig}
             onClick={handleSaveBiggestCatchConfig}
           >
             Guardar
           </Button>
-          {biggestCatchMinWeight === null && (
-            <Text size="xs" c="dimmed">(sin mínimo configurado)</Text>
-          )}
         </Group>
       )}
 
-      {!isAdmin && biggestCatchMinWeight !== null && (
+      {!isAdmin && biggestCatchMinWeight != null && (
         <Text size="xs" c="dimmed" mb="sm">
           Mínimo para calificar como Pieza Mayor: <strong>{biggestCatchMinWeight.toLocaleString('es-ES')} g</strong>
         </Text>
@@ -401,7 +400,7 @@ export default function CompetitionResultsPage() {
                 <Table.Th>Mayor (g)</Table.Th>
                 <Table.Th>Puntos</Table.Th>
                 <Table.Th>Validado</Table.Th>
-                {isAdmin && <Table.Th style={{ width: 80 }}>Acciones</Table.Th>}
+                {isAdmin && <Table.Th style={{ width: 136, minWidth: 136, whiteSpace: "nowrap", textAlign: "center" }}>Acciones</Table.Th>}
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -409,10 +408,7 @@ export default function CompetitionResultsPage() {
                 <Table.Tr key={r.id}>
                   <Table.Td>{rankBadge(r.ranking)}</Table.Td>
                   <Table.Td>
-                    <Group gap={4}>
-                      <IconFish size={14} />
-                      <Text size="sm">#{r.fishermanId}</Text>
-                    </Group>
+                    <MemberPhoto id={r.fishermanId}/>
                   </Table.Td>
                   <Table.Td><Text size="sm">{r.assignedSpotNumber ?? '—'}</Text></Table.Td>
                   <Table.Td>
@@ -430,7 +426,7 @@ export default function CompetitionResultsPage() {
                   </Table.Td>
                   {isAdmin && (
                     <Table.Td>
-                      <Group gap={4}>
+                      <Group gap={4} wrap="nowrap" justify="center">
                         <Tooltip label={editTooltip}>
                           <ActionIcon
                             variant="subtle"
@@ -505,32 +501,20 @@ export default function CompetitionResultsPage() {
               <Switch
                 label="Asistió al concurso"
                 checked={editState.didAttend}
-                onChange={(e) =>
-                  setEditState((prev) => prev && { ...prev, didAttend: e.currentTarget.checked })
-                }
+                onChange={(e) => setEditState({ ...editState, didAttend: e.currentTarget.checked })}
               />
-              <NumberInput
-                label="Peso total (gramos)"
-                min={0}
-                value={editState.weightInGrams}
-                onChange={(v) =>
-                  setEditState((prev) => prev && { ...prev, weightInGrams: typeof v === 'number' ? v : 0 })
-                }
-              />
-              <NumberInput
-                label="Mayor captura (gramos)"
-                description="Déjalo vacío si no aplica"
-                min={0}
-                value={editState.biggestCatchWeight ?? undefined}
-                onChange={(v) =>
-                  setEditState((prev) =>
-                    prev && { ...prev, biggestCatchWeight: typeof v === 'number' ? v : null }
-                  )
-                }
-              />
+              {editState.didAttend ? (
+                <>
+                  <WeightField label="Peso total" value={editState.total}
+                    onChange={total => setEditState({ ...editState, total })}/>
+                  <WeightField label="Mayor captura" value={editState.biggest} optional
+                    error={exceedsTotal ? 'La pieza mayor supera el peso total.' : undefined}
+                    onChange={biggest => setEditState({ ...editState, biggest })}/>
+                </>
+              ) : <Text size="sm">Al guardar la ausencia se registrarán 0 g y ninguna captura.</Text>}
               <Group justify="flex-end">
                 <Button variant="default" onClick={() => setEditState(null)}>Cancelar</Button>
-                <Button loading={saving} onClick={handleSave}>Guardar</Button>
+                <Button leftSection={<IconDeviceFloppy size={17} aria-hidden="true" />} disabled={invalidResult} loading={saving} onClick={handleSave}>Guardar</Button>
               </Group>
             </Stack>
           )}
@@ -627,7 +611,7 @@ export default function CompetitionResultsPage() {
                         </Table.Td>
                         <Table.Td>
                           <Text size="sm" fw={500}>
-                            {f.firstName} {f.lastName}
+                            <MemberPhoto id={f.id} name={`${f.firstName} ${f.lastName}`}/>
                             {enrolled && (
                               <Badge size="xs" color="green" variant="light" ml={6}>Ya inscrito</Badge>
                             )}

@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { WeightField, parseWeight, weight } from '../../components/WeightField';
+import { useEffect, useState } from 'react';
 import { Modal, TextInput, NumberInput, Button, Group, Stack, Select } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
@@ -29,6 +30,9 @@ const DEFAULT_FORM: CreateCompetitionFormData = {
 };
 
 export default function CreateCompetitionModal({ opened, leagueId, nextCompetitionNumber, onClose, onSuccess }: Props) {
+  const [minimum, setMinimum] = useState(weight(null));
+  const grams = parseWeight(minimum);
+  const invalidMinimum = grams === undefined || grams === 0;
   const form = useForm<CreateCompetitionFormData>({
     initialValues: DEFAULT_FORM,
     validate: {
@@ -43,6 +47,7 @@ export default function CreateCompetitionModal({ opened, leagueId, nextCompetiti
 
   useEffect(() => {
     if (opened) {
+      setMinimum(weight(null));
       form.setFieldValue('competitionNumber', nextCompetitionNumber);
     }
   }, [opened, nextCompetitionNumber]);
@@ -53,9 +58,11 @@ export default function CreateCompetitionModal({ opened, leagueId, nextCompetiti
   };
 
   const handleSubmit = async (values: CreateCompetitionFormData) => {
+    if (invalidMinimum) return;
     try {
       await createCompetition({
         ...values,
+        biggestCatchMinWeightInGrams: grams,
         leagueId,
         name: values.name?.trim() || null,
         zone: values.zone?.trim() || null,
@@ -163,24 +170,13 @@ export default function CreateCompetitionModal({ opened, leagueId, nextCompetiti
             {...form.getInputProps('maxSpots')}
           />
 
-          <NumberInput
-            label="Peso mínimo pieza mayor (gramos, opcional)"
-            description="Solo se considera pieza mayor si supera este peso. Déjalo vacío para no aplicar mínimo."
-            min={1}
-            value={form.values.biggestCatchMinWeightInGrams ?? ''}
-            onChange={(val) =>
-              form.setFieldValue(
-                'biggestCatchMinWeightInGrams',
-                typeof val === 'number' ? val : null
-              )
-            }
-          />
+          <WeightField label="Peso mínimo pieza mayor" value={minimum} onChange={setMinimum} positive optional/>
 
           <Group justify="flex-end" mt="md">
             <Button variant="default" onClick={handleClose}>
               Cancelar
             </Button>
-            <Button type="submit">Crear</Button>
+            <Button type="submit" disabled={invalidMinimum}>Crear</Button>
           </Group>
         </Stack>
       </form>

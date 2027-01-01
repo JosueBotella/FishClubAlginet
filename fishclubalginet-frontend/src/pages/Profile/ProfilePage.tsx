@@ -1,3 +1,4 @@
+import { PhotoEditor } from '../../components/MemberPhoto';
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -331,6 +332,9 @@ export default function ProfilePage() {
 
         {/* TAB 1: MI PERFIL DE SOCIO */}
         <Tabs.Panel value="profile">
+          <Paper withBorder p="md" mb="md">
+            <PhotoEditor id="me" name={profile ? `${profile.firstName} ${profile.lastName}` : user?.email || 'Socio'}/>
+          </Paper>
           <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
             {/* Bloque 1: Datos de Cuenta */}
             <Paper p="md" withBorder>

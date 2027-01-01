@@ -101,11 +101,11 @@ public static class FishermanSeed
             var zipCode = $"{random.Next(10000, 52000):D5}";
 
             string? userId = null;
-            if (fullName.Contains("JOSE GABRIEL BOTELLA") || i == 0)
+            if (i == 0)
             {
                 userId = adminUserId;
             }
-            else if (fullName.Contains("PEDRO JOSE GARCIA") || i == 1)
+            else if (i == 1)
             {
                 userId = fishermanUserId;
             }
