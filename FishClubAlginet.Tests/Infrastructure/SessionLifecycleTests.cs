@@ -3,6 +3,51 @@ namespace FishClubAlginet.Tests.Infrastructure;
 public class SessionLifecycleTests
 {
     private const string TestIssuer = "FishClubAlginet.Tests";
+    private sealed class Clock : TimeProvider
+    {
+        public DateTimeOffset Now = DateTimeOffset.UtcNow;
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    [Theory]
+    [InlineData(599, true)]
+    [InlineData(600, false)]
+    public async Task MemberLinkExpiresAndCannotBeReused(int seconds, bool valid)
+    {
+        using var h = TestHarness.Create();
+        var (user, _) = await h.CreateUserAsync("member", "member@example.org", "Fisherman");
+        var clock = new Clock();
+        var sender = new Mock<IAccessEmailSender>();
+        var tokens = new List<string>();
+        sender.Setup(s => s.SendAsync(user.Email!, It.IsAny<Uri>(), It.IsAny<CancellationToken>()))
+            .Callback<string, Uri, CancellationToken>((_, uri, _) => tokens.Add(uri.Fragment.Split('=')[1]))
+            .Returns(Task.CompletedTask);
+        var links = new MemberLinks(h.Db, h.UserManager, h.AuthService, sender.Object, clock);
+        var origin = new Uri("https://club.example.org");
+        await links.Request(user.Email!, origin);
+        Assert.Empty(tokens);
+        h.Db.Fishermen.Add(new Fisherman { Id = 1, UserId = user.Id });
+        await h.Db.SaveChangesAsync();
+        await links.Request(user.Email!, origin);
+        await links.Request(user.Email!, origin);
+        Assert.Single(tokens);
+        clock.Now = clock.Now.AddMinutes(1);
+        await links.Request(user.Email!, origin);
+        Assert.Equal(2, tokens.Count);
+        Assert.Null(await links.Confirm(tokens[0]));
+        clock.Now = clock.Now.AddSeconds(seconds);
+        Assert.Equal(valid, await links.Confirm(tokens[1]) != null);
+        Assert.Null(await links.Confirm(tokens[1]));
+        clock.Now = clock.Now.AddMinutes(1);
+        await links.Request(user.Email!, origin);
+        await h.UserManager.UpdateSecurityStampAsync(user);
+        Assert.Null(await links.Confirm(tokens.Last()));
+        await h.RoleManager.CreateAsync(new IdentityRole("Admin"));
+        await h.UserManager.AddToRoleAsync(user, "Admin");
+        clock.Now = clock.Now.AddMinutes(1);
+        await links.Request(user.Email!, origin);
+        Assert.Equal(3, tokens.Count);
+    }
     private const string TestAudience = "FishClubAlginet.Tests.Client";
 
     [Fact]
@@ -281,6 +326,7 @@ public class SessionLifecycleTests
 
         public UserManager<IdentityUser> UserManager { get; }
         public RoleManager<IdentityRole> RoleManager { get; }
+        public AppDbContext Db => _scope.ServiceProvider.GetRequiredService<AppDbContext>();
         public AuthService AuthService { get; }
         public UserManagementService UserManagementService { get; }
         public TokenSessionValidator TokenSessionValidator { get; }
