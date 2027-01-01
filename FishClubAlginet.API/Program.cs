@@ -1,3 +1,5 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using FishClubAlginet.API.Infrastructure;
 using System.IdentityModel.Tokens.Jwt;
 using FishClubAlginet.Application;
@@ -8,6 +10,18 @@ var connectionString = builder.Configuration.GetConnectionString(ApplicationCons
     ?? throw new InvalidOperationException(ApplicationConstants.Database.MigrationErrorMessage);
 var configuration = builder.Configuration;
 builder.Services.AddAccessEmail(configuration);
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    var limit = configuration.GetValue("Email:RequestsPerMinute", 30);
+    options.AddPolicy("email", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = limit,
+            Window = TimeSpan.FromMinutes(1)
+        }));
+});
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<MemberLinks>();
@@ -155,6 +169,7 @@ if (!runningInContainer)
     app.UseHttpsRedirection();
 }
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

@@ -6,3 +6,4 @@
 4. Probar con un buzón local de desarrollo sin enviar correos reales. Usar el [adaptador intercambiable](correo.md) por entorno. Cualquier dependencia nueva requiere evaluación previa.
 5. Adaptar la pantalla móvil con instrucciones breves, confirmación y reenvío. Conservar una vía diferenciada para administradores.
 Usar Email:PublicOrigin (HTTPS), confirmación explícita desde fragmento, un envío por minuto por socio y diez minutos de vigencia. Mantener contraseña. Desactivar la opción si falta proveedor. Probar confirmación concurrente y revocación.
+Por origen de red, aceptar como máximo 30 solicitudes de envío por minuto por instancia (configurable mediante Email:RequestsPerMinute). La siguiente devuelve 429 para cualquier dirección. Tras un proxy se comparte su límite hasta configurar proxies de confianza.

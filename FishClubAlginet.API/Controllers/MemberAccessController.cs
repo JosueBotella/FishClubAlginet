@@ -12,6 +12,7 @@ public class MemberAccessController(AccessQueue queue, MemberLinks links) : Cont
     public IActionResult Status() => Ok(new { queue.Enabled });
 
     [HttpPost]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("email")]
     public IActionResult RequestAccess(RequestLink request)
     {
         queue.Enqueue(request.Email);

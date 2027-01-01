@@ -52,6 +52,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       Email__Provider: "${EMAIL_PROVIDER:-Disabled}"
       Email__PublicOrigin: "${EMAIL_PUBLIC_ORIGIN:-}"
+      Email__RequestsPerMinute: "${EMAIL_REQUESTS_PER_MINUTE:-30}"
       Email__Brevo__Endpoint: "${BREVO_ENDPOINT:-https://api.brevo.com/v3/smtp/email}"
       Email__Brevo__Sender: "${BREVO_SENDER:-}"
       Email__Brevo__TemplateId: "${BREVO_TEMPLATE_ID:-}"
