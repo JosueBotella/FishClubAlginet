@@ -14,8 +14,9 @@ public sealed class MemberLinks(AppDbContext db, UserManager<IdentityUser> users
             || await users.IsLockedOutAsync(user)
             || !await users.IsInRoleAsync(user, ApplicationConstants.Roles.Fisherman)
             || await users.IsInRoleAsync(user, ApplicationConstants.Roles.Admin)) return null;
-        return await db.Fishermen.Where(x => !x.IsDeleted && x.UserId == user.Id)
-            .Select(x => (int?)x.Id).SingleOrDefaultAsync();
+        var ids = await db.Fishermen.Where(x => !x.IsDeleted && x.UserId == user.Id)
+            .Select(x => x.Id).Take(2).ToListAsync();
+        return ids.Count == 1 ? ids[0] : null;
     }
 
     public async Task Request(string email, Uri origin)
