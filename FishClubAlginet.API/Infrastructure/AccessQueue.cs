@@ -11,7 +11,7 @@ public sealed class AccessQueue(IServiceScopeFactory factory, IConfiguration con
 
     private static Uri? GetOrigin(IConfiguration config)
     {
-        if (!string.Equals(config["Email:Provider"]?.Trim(), "Brevo", StringComparison.OrdinalIgnoreCase))
+        if (config["Email:Provider"]?.Trim().ToLowerInvariant() is null or "" or "disabled")
             return null;
         if (!Uri.TryCreate(config["Email:PublicOrigin"], UriKind.Absolute, out var uri)
             || uri.Scheme != "https" || uri.UserInfo != "" || uri.PathAndQuery != "/" || uri.Fragment != "")

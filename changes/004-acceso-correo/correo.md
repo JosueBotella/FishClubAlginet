@@ -12,6 +12,7 @@ Al solicitar un envío, la aplicación entrega destinatario y enlace HTTPS a IAc
 |---|---|---|
 | EMAIL_PROVIDER | Email__Provider | Disabled por defecto o Brevo |
 | EMAIL_PUBLIC_ORIGIN | Email__PublicOrigin | Origen HTTPS de la web sin ruta, obligatorio con Brevo |
+| EMAIL_REQUESTS_PER_MINUTE | Email__RequestsPerMinute | Solicitudes por minuto y origen, 30 por defecto |
 | BREVO_ENDPOINT | Email__Brevo__Endpoint | https://api.brevo.com/v3/smtp/email (predeterminado en Compose) |
 | BREVO_API_KEY | Email__Brevo__ApiKey | Inyectar desde el almacén de secretos del entorno |
 | BREVO_SENDER | Email__Brevo__Sender | Dirección verificada |
