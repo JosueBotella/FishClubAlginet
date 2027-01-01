@@ -1,0 +1,3 @@
+- [ ] Probar primero la conservación del historial y la denegación de acceso a socios.
+- [ ] Añadir persistencia de renovaciones y adjuntos privados.
+- [ ] Implementar la pestaña en estilo Embalse y verificar desde móvil y escritorio.
