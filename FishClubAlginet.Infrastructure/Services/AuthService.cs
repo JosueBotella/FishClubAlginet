@@ -52,7 +52,7 @@ public class AuthService : IAuthService
         return await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
     }
 
-    private async Task<string?> GenerateJwtTokenAsync(IdentityUser user)
+    internal async Task<string?> GenerateJwtTokenAsync(IdentityUser user)
     {
         var securityStamp = await _userManager.GetSecurityStampAsync(user);
         if (string.IsNullOrWhiteSpace(securityStamp))
