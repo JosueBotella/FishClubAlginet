@@ -13,10 +13,13 @@ public class RenewalsController(AppDbContext db) : ControllerBase
     [HttpGet]
     public async Task<IActionResult> List(int id)
     {
-        if (!await db.Fishermen.AnyAsync(x => x.Id == id)) return NotFound();
-        return Ok(await db.Set<Renewal>().Where(x => x.FishermanId == id)
+        var current = await db.Fishermen.Where(x => x.Id == id)
+            .Select(x => new { x.FederationLicense, x.RegionalLicense }).SingleOrDefaultAsync();
+        if (current == null) return NotFound();
+        var history = await db.Set<Renewal>().Where(x => x.FishermanId == id)
             .OrderByDescending(x => x.Year).ThenBy(x => x.Type)
-            .Select(x => new { x.Year, x.Type, x.Date, x.Amount, x.Notes, x.MediaType }).ToListAsync());
+            .Select(x => new { x.Year, x.Type, x.Date, x.Amount, x.Notes, x.MediaType }).ToListAsync();
+        return Ok(new { current, history });
     }
 
     [HttpPut("{type}/{year:int}")]

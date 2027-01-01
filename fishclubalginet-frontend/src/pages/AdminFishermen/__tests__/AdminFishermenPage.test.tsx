@@ -29,7 +29,7 @@ it('separa socios de alta y bajas, con recuento y acciones correspondientes', as
 });
 
 vi.mock('../../../api/apiClient', () => ({
-  apiClient: { get: vi.fn(async () => ({ data: [] })), post: vi.fn(async () => ({ data: [] })) },
+  apiClient: { get: vi.fn(async () => ({ data: { current: {}, history: [] } })), post: vi.fn(async () => ({ data: [] })) },
 }));
 
 it('ofrece historial separado por ficha y permite guardar sin justificante', async () => {
