@@ -27,6 +27,12 @@ public class SessionLifecycleTests
         await links.Request(user.Email!, origin);
         Assert.Empty(tokens);
         h.Db.Fishermen.Add(new Fisherman { Id = 1, UserId = user.Id });
+        var duplicate = new Fisherman { Id = 2, UserId = user.Id };
+        h.Db.Fishermen.Add(duplicate);
+        await h.Db.SaveChangesAsync();
+        await links.Request(user.Email!, origin);
+        Assert.Empty(tokens);
+        h.Db.Fishermen.Remove(duplicate);
         await h.Db.SaveChangesAsync();
         await links.Request(user.Email!, origin);
         await links.Request(user.Email!, origin);
