@@ -50,6 +50,8 @@ public class FishermanConfiguration : IEntityTypeConfiguration<Fisherman>
             addressBuilder.Property(a => a.Street).IsRequired();
         });
 
+        builder.HasIndex(x => x.UserId).IsUnique();
+
         builder.Property(x => x.UserId)
             .IsRequired(false) 
             .HasMaxLength(450);
