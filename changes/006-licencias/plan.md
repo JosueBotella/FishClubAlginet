@@ -1,0 +1,1 @@
+Vincular las renovaciones al pescador, incluso sin cuenta de acceso. Mostrar primero las más recientes. Guardar importes con precisión decimal. Servir documentos privados tras comprobar autorización en cada petición. Concretar límites y conservación de adjuntos antes de implementar.

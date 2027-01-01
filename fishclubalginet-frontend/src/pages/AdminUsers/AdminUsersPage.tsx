@@ -1,3 +1,4 @@
+import { MemberPhoto } from '../../components/MemberPhoto';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Container,
@@ -186,7 +187,7 @@ export default function AdminUsersPage() {
                 <Table.Tr key={u.id}>
                   <Table.Td data-label="Email">
                     <Text size="sm">
-                      {u.email}
+                      <MemberPhoto id={`user:${u.id}`} name={u.email}/>
                       {isSelf(u) && (
                         <Text span c="dimmed" size="xs" ml="xs">
                           (tú)

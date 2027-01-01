@@ -30,3 +30,6 @@ class ResizeObserverMock {
   disconnect = vi.fn();
 }
 window.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
+
+// Las vistas con nombres de socios no deben solicitar imágenes a un servidor real.
+vi.mock('../api/photosApi', () => ({ lookupPhotos: vi.fn().mockResolvedValue({}) }));
